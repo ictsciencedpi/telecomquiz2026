@@ -1,0 +1,1136 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Telecom India - National Quiz Preparation & Timed Learning App</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    colors: {
+                        telecom: {
+                            50: '#f0f7ff',
+                            100: '#e0effe',
+                            500: '#0284c7',
+                            600: '#0369a1',
+                            700: '#075985',
+                            800: '#0c4a6e',
+                            900: '#0a3651',
+                        },
+                        saffron: '#f97316',
+                        indiaGreen: '#16a34a'
+                    }
+                }
+            }
+        }
+    </script>
+    <!-- FontAwesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        body { font-family: 'Inter', sans-serif; }
+        .custom-scrollbar::-webkit-scrollbar { width: 6px; height: 6px; }
+        .custom-scrollbar::-webkit-scrollbar-track { background: rgba(0,0,0,0.1); }
+        .custom-scrollbar::-webkit-scrollbar-thumb { background: rgba(100,100,100,0.3); border-radius: 3px; }
+        .glass-card { background: rgba(255, 255, 255, 0.05); backdrop-filter: blur(10px); }
+        .timer-progress { transition: stroke-dashoffset 1s linear; }
+    </style>
+</head>
+<body class="bg-slate-900 text-slate-100 min-h-screen flex flex-col transition-colors duration-300">
+
+    <!-- Top Navigation Bar -->
+    <header class="sticky top-0 z-50 bg-slate-800/90 backdrop-blur-md border-b border-slate-700 px-4 py-3 shadow-lg">
+        <div class="max-w-7xl mx-auto flex items-center justify-between">
+            <div class="flex items-center space-x-3 cursor-pointer" onclick="switchView('dashboard')">
+                <div class="w-10 h-10 rounded-xl bg-gradient-to-tr from-saffron via-white to-indiaGreen p-0.5 shadow-md">
+                    <div class="w-full h-full bg-slate-900 rounded-[10px] flex items-center justify-center">
+                        <i class="fa-solid font-bold fa-tower-cell text-telecom-500 text-lg"></i>
+                    </div>
+                </div>
+                <div>
+                    <h1 class="font-bold text-lg leading-tight tracking-wide text-white">Telecom Master Quiz</h1>
+                    <p class="text-xs text-slate-400">All-India Telecom Sector Preparation App</p>
+                </div>
+            </div>
+
+            <!-- Global Action Controls -->
+            <div class="flex items-center space-x-3">
+                <button onclick="switchView('shortcuts')" class="hidden md:flex items-center space-x-2 px-3 py-1.5 rounded-lg bg-slate-700 hover:bg-slate-600 text-xs font-semibold text-slate-200 transition">
+                    <i class="fa-solid fa-bolt text-yellow-400"></i>
+                    <span>Memory Mnemonics</span>
+                </button>
+                <button onclick="switchView('grandQuiz')" class="px-3 py-1.5 rounded-lg bg-gradient-to-r from-saffron to-amber-600 hover:opacity-90 text-xs font-bold text-white shadow-md transition flex items-center space-x-1.5">
+                    <i class="fa-solid fa-trophy"></i>
+                    <span>Grand Finale (100 Qs)</span>
+                </button>
+                <button id="themeToggleBtn" onclick="toggleTheme()" class="w-9 h-9 rounded-lg bg-slate-700 hover:bg-slate-600 flex items-center justify-center text-slate-300 transition">
+                    <i class="fa-solid fa-sun" id="themeIcon"></i>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Content Container -->
+    <main class="flex-1 max-w-7xl w-full mx-auto p-4 md:p-6">
+
+        <!-- VIEW 1: DASHBOARD -->
+        <section id="view-dashboard" class="space-y-6">
+            <!-- Hero Banner -->
+            <div class="relative overflow-hidden rounded-2xl bg-gradient-to-r from-telecom-900 via-slate-800 to-slate-900 border border-slate-700 p-6 md:p-8 shadow-xl">
+                <div class="relative z-10 max-w-2xl">
+                    <span class="px-3 py-1 text-xs font-bold uppercase tracking-wider rounded-full bg-telecom-500/20 text-telecom-400 border border-telecom-500/30">Classes 9th to 12th Official Quiz Prep</span>
+                    <h2 class="text-2xl md:text-3xl font-extrabold mt-3 text-white leading-tight">Master India's Telecom Sector with Timed Quizzes & Shortcuts</h2>
+                    <p class="text-slate-300 text-sm mt-2 leading-relaxed">
+                        Comprehensive learning system covering all 12 Official Competition Domains: History, DoT & TRAI, Digital India, 5G & 6G, Sanchar Saathi, Cybersecurity, Spectrum Management, Satellite Comms, and more.
+                    </p>
+                    <div class="mt-6 flex flex-wrap gap-3">
+                        <button onclick="switchView('shortcuts')" class="px-5 py-2.5 rounded-xl bg-telecom-600 hover:bg-telecom-500 text-white font-semibold text-sm transition shadow-lg flex items-center space-x-2">
+                            <i class="fa-solid fa-brain"></i>
+                            <span>Study Mnemonics & Cheatsheet</span>
+                        </button>
+                        <button onclick="startGrandQuiz()" class="px-5 py-2.5 rounded-xl bg-slate-700 hover:bg-slate-600 text-white font-semibold text-sm transition border border-slate-600 flex items-center space-x-2">
+                            <i class="fa-solid fa-stopwatch text-saffron"></i>
+                            <span>Start 100-Q Grand Quiz</span>
+                        </button>
+                    </div>
+                </div>
+                <div class="absolute right-[-20px] bottom-[-20px] opacity-15 text-telecom-500 pointer-events-none hidden lg:block">
+                    <i class="fa-solid fa-satellite-dish text-[220px]"></i>
+                </div>
+            </div>
+
+            <!-- Stats Bar -->
+            <div class="grid grid-cols-2 md:grid-cols-4 gap-4">
+                <div class="bg-slate-800/80 border border-slate-700/60 rounded-xl p-4 flex items-center space-x-3">
+                    <div class="w-10 h-10 rounded-lg bg-blue-500/20 text-blue-400 flex items-center justify-center text-lg"><i class="fa-solid fa-book-bookmark"></i></div>
+                    <div>
+                        <div class="text-xs text-slate-400 font-medium">Study Domains</div>
+                        <div class="text-lg font-bold text-white">12 Modules</div>
+                    </div>
+                </div>
+                <div class="bg-slate-800/80 border border-slate-700/60 rounded-xl p-4 flex items-center space-x-3">
+                    <div class="w-10 h-10 rounded-lg bg-emerald-500/20 text-emerald-400 flex items-center justify-center text-lg"><i class="fa-solid fa-circle-question"></i></div>
+                    <div>
+                        <div class="text-xs text-slate-400 font-medium">Total Questions</div>
+                        <div class="text-lg font-bold text-white">340+ Qs</div>
+                    </div>
+                </div>
+                <div class="bg-slate-800/80 border border-slate-700/60 rounded-xl p-4 flex items-center space-x-3">
+                    <div class="w-10 h-10 rounded-lg bg-amber-500/20 text-amber-400 flex items-center justify-center text-lg"><i class="fa-solid fa-clock"></i></div>
+                    <div>
+                        <div class="text-xs text-slate-400 font-medium">Timer / Question</div>
+                        <div class="text-lg font-bold text-white">120 Sec (2 Mins)</div>
+                    </div>
+                </div>
+                <div class="bg-slate-800/80 border border-slate-700/60 rounded-xl p-4 flex items-center space-x-3">
+                    <div class="w-10 h-10 rounded-lg bg-purple-500/20 text-purple-400 flex items-center justify-center text-lg"><i class="fa-solid fa-chart-line"></i></div>
+                    <div>
+                        <div class="text-xs text-slate-400 font-medium">Completed Quizzes</div>
+                        <div class="text-lg font-bold text-white" id="dashboardCompletedCount">0 / 13</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Domain Grid Header -->
+            <div class="flex items-center justify-between pt-2">
+                <div>
+                    <h3 class="text-xl font-bold text-white">Select Sub-Topic Quiz (20 Qs Each)</h3>
+                    <p class="text-xs text-slate-400">Timed at 2 Mins (120s) per question with immediate solutions</p>
+                </div>
+            </div>
+
+            <!-- 12 Domains Cards Grid -->
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5" id="domainGrid">
+                <!-- Dynamically populated by JS -->
+            </div>
+        </section>
+
+        <!-- VIEW 2: MEMORY SHORTCUTS & MNEMONICS -->
+        <section id="view-shortcuts" class="hidden space-y-6">
+            <div class="flex items-center justify-between border-b border-slate-700 pb-4">
+                <div>
+                    <button onclick="switchView('dashboard')" class="text-xs text-telecom-400 hover:underline mb-1 inline-flex items-center space-x-1">
+                        <i class="fa-solid fa-arrow-left"></i> <span>Back to Dashboard</span>
+                    </button>
+                    <h2 class="text-2xl font-bold text-white flex items-center space-x-2">
+                        <i class="fa-solid fa-bolt text-yellow-400"></i>
+                        <span>Memory Mnemonics & Cheatsheet</span>
+                    </h2>
+                    <p class="text-xs text-slate-400">Master numbers, portals, codes, dates, and technical abbreviations instantly!</p>
+                </div>
+            </div>
+
+            <!-- Cheatsheet Cards Grid -->
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5" id="shortcutsContainer">
+                <!-- Populated dynamically -->
+            </div>
+        </section>
+
+        <!-- VIEW 3: QUIZ INTERFACE (Sub-Topic & Grand Finale) -->
+        <section id="view-quiz" class="hidden space-y-6 max-w-4xl mx-auto">
+            <!-- Quiz Header Bar -->
+            <div class="bg-slate-800 border border-slate-700 rounded-2xl p-4 md:p-5 flex flex-wrap items-center justify-between gap-4 shadow-lg">
+                <div class="flex items-center space-x-3">
+                    <button onclick="confirmExitQuiz()" class="text-slate-400 hover:text-white px-2 py-1 rounded bg-slate-700 text-xs font-semibold">
+                        <i class="fa-solid fa-times"></i> Exit
+                    </button>
+                    <div>
+                        <span id="quizTitleBadge" class="text-[10px] font-extrabold uppercase px-2 py-0.5 rounded bg-telecom-500/20 text-telecom-400 border border-telecom-500/30">Domain 1</span>
+                        <h3 id="quizTitle" class="text-base font-bold text-white leading-tight">History of Telecommunications</h3>
+                    </div>
+                </div>
+
+                <!-- Live Timer & Question Counter -->
+            <div class="flex items-center space-x-4">
+                <div class="hidden sm:block text-right">
+                    <div class="text-[10px] uppercase font-bold text-slate-400">Answer Key Balance</div>
+                    <div class="text-xs font-mono font-bold text-telecom-400" id="answerKeyBalance">A:0 B:0 C:0 D:0</div>
+                </div>
+                <div class="text-right">
+                    <div class="text-xs text-slate-400">Question</div>
+                    <div class="text-sm font-bold text-white" id="questionProgressText">1 / 20</div>
+                </div>
+                <!-- Circular Countdown Timer -->
+                    <div class="relative w-14 h-14 flex items-center justify-center">
+                        <svg class="w-14 h-14 transform -rotate-90">
+                            <circle cx="28" cy="28" r="24" stroke="currentColor" stroke-width="4" class="text-slate-700" fill="transparent" />
+                            <circle id="timerCircle" cx="28" cy="28" r="24" stroke="currentColor" stroke-width="4" class="text-telecom-500 stroke-dasharray-150 timer-progress" fill="transparent" stroke-dasharray="150" stroke-dashoffset="0" />
+                        </svg>
+                        <span id="timerText" class="absolute text-xs font-mono font-bold text-white">120s</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Question Palette (Collapsible / Compact) -->
+            <div class="bg-slate-800/60 border border-slate-700/60 rounded-xl p-3">
+                <div class="flex items-center justify-between text-xs text-slate-400 mb-2">
+                    <span>Question Palette:</span>
+                    <div class="flex space-x-3">
+                        <span class="flex items-center"><span class="w-2 h-2 rounded-full bg-emerald-500 mr-1"></span> Answered</span>
+                        <span class="flex items-center"><span class="w-2 h-2 rounded-full bg-rose-500 mr-1"></span> Incorrect</span>
+                        <span class="flex items-center"><span class="w-2 h-2 rounded-full bg-slate-600 mr-1"></span> Unattempted</span>
+                    </div>
+                </div>
+                <div id="questionPalette" class="flex flex-wrap gap-1.5 max-h-24 overflow-y-auto custom-scrollbar p-1">
+                    <!-- Numbers rendered here -->
+                </div>
+            </div>
+
+            <!-- Main Question Container Card -->
+            <div class="bg-slate-800 border border-slate-700 rounded-2xl p-6 shadow-xl space-y-6">
+                <!-- Question Text -->
+                <div class="space-y-2">
+                    <span class="text-xs font-semibold text-telecom-400 uppercase tracking-wider" id="questionDomainLabel">Domain Question</span>
+                    <h4 class="text-lg md:text-xl font-bold text-white leading-snug" id="questionText">Question content loading...</h4>
+                </div>
+
+                <!-- Options List -->
+                <div id="optionsContainer" class="space-y-3">
+                    <!-- Option buttons dynamically generated -->
+                </div>
+
+                <!-- Immediate Solution / Explanation Box (Hidden until answered) -->
+                <div id="explanationBox" class="hidden rounded-xl p-4 bg-slate-900/80 border border-slate-700 space-y-2 text-sm">
+                    <div class="font-bold flex items-center space-x-2" id="explanationHeader">
+                        <i class="fa-solid fa-lightbulb text-yellow-400"></i>
+                        <span>Explanation & Study Concept</span>
+                    </div>
+                    <p class="text-slate-300 text-xs leading-relaxed" id="explanationText">Official study material reference...</p>
+                </div>
+
+                <!-- Quiz Navigation Buttons -->
+                <div class="flex items-center justify-between border-t border-slate-700 pt-4">
+                    <button id="prevQBtn" onclick="navigateQuizQuestion(-1)" class="px-4 py-2 rounded-xl bg-slate-700 hover:bg-slate-600 text-xs font-semibold text-white transition disabled:opacity-40">
+                        <i class="fa-solid fa-chevron-left mr-1"></i> Previous
+                    </button>
+                    <button id="nextQBtn" onclick="navigateQuizQuestion(1)" class="px-5 py-2.5 rounded-xl bg-telecom-600 hover:bg-telecom-500 text-xs font-bold text-white transition shadow-md">
+                        Next Question <i class="fa-solid fa-chevron-right ml-1"></i>
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <!-- VIEW 4: RESULTS & DIAGNOSTICS REPORT -->
+        <section id="view-result" class="hidden space-y-6 max-w-4xl mx-auto">
+            <div class="bg-slate-800 border border-slate-700 rounded-2xl p-6 md:p-8 shadow-xl text-center space-y-6">
+                <div class="inline-flex p-4 rounded-full bg-telecom-500/10 border border-telecom-500/30 text-telecom-400 text-4xl mb-2">
+                    <i class="fa-solid fa-award"></i>
+                </div>
+                <div>
+                    <h2 class="text-2xl md:text-3xl font-extrabold text-white" id="resultQuizTitle">Quiz Completed!</h2>
+                    <p class="text-slate-400 text-sm mt-1" id="resultSubtitle">Here is your detailed performance report</p>
+                </div>
+
+                <!-- Score Big Metric -->
+                <div class="grid grid-cols-2 md:grid-cols-4 gap-4 max-w-2xl mx-auto py-2">
+                    <div class="bg-slate-900/70 border border-slate-700/80 rounded-xl p-4">
+                        <div class="text-xs text-slate-400">Your Score</div>
+                        <div class="text-2xl font-black text-telecom-400" id="resultScore">0 / 20</div>
+                    </div>
+                    <div class="bg-slate-900/70 border border-slate-700/80 rounded-xl p-4">
+                        <div class="text-xs text-slate-400">Percentage</div>
+                        <div class="text-2xl font-black text-emerald-400" id="resultPercentage">0%</div>
+                    </div>
+                    <div class="bg-slate-900/70 border border-slate-700/80 rounded-xl p-4">
+                        <div class="text-xs text-slate-400">Correct Answers</div>
+                        <div class="text-2xl font-black text-emerald-500" id="resultCorrect">0</div>
+                    </div>
+                    <div class="bg-slate-900/70 border border-slate-700/80 rounded-xl p-4">
+                        <div class="text-xs text-slate-400">Accuracy Rank</div>
+                        <div class="text-2xl font-black text-saffron" id="resultGrade">Needs Work</div>
+                    </div>
+                </div>
+
+                <!-- Domain Diagnostics (For Grand Quiz) -->
+                <div id="domainBreakdownContainer" class="hidden text-left space-y-3 pt-4 border-t border-slate-700">
+                    <h4 class="font-bold text-sm text-white">Domain Breakdown Performance:</h4>
+                    <div id="domainBreakdownList" class="grid grid-cols-1 md:grid-cols-2 gap-3 text-xs">
+                        <!-- Populated dynamically -->
+                    </div>
+                </div>
+
+                <!-- Action Buttons -->
+                <div class="flex flex-wrap items-center justify-center gap-4 pt-4 border-t border-slate-700">
+                    <button onclick="retakeCurrentQuiz()" class="px-5 py-2.5 rounded-xl bg-telecom-600 hover:bg-telecom-500 text-white font-bold text-xs transition flex items-center space-x-2">
+                        <i class="fa-solid fa-rotate-right"></i> <span>Retake Quiz</span>
+                    </button>
+                    <button onclick="switchView('dashboard')" class="px-5 py-2.5 rounded-xl bg-slate-700 hover:bg-slate-600 text-white font-bold text-xs transition flex items-center space-x-2">
+                        <i class="fa-solid fa-house"></i> <span>Back to Dashboard</span>
+                    </button>
+                    <button onclick="switchView('shortcuts')" class="px-5 py-2.5 rounded-xl bg-amber-600 hover:bg-amber-500 text-white font-bold text-xs transition flex items-center space-x-2">
+                        <i class="fa-solid fa-bolt"></i> <span>Review Shortcuts</span>
+                    </button>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- Footer -->
+    <footer class="bg-slate-800/50 border-t border-slate-800 py-4 px-6 text-center text-xs text-slate-500">
+        <p>All-India National-Level Telecom Quiz Competition Study & Timed Practice System | Ministry of Communications</p>
+    </footer>
+
+    <!-- APP JAVASCRIPT LOGIC -->
+    <script>
+        // ==========================================
+        // 1. DOMAIN DATA & MNEMONIC SHORTCUTS DATA
+        // ==========================================
+        const DOMAINS_DATA = [
+            { id: 1, title: "History of Telecommunications & Evolution", icon: "fa-timeline", color: "from-blue-600 to-indigo-700" },
+            { id: 2, title: "DoT & Telecom Sector General Awareness", icon: "fa-building-columns", color: "from-sky-600 to-cyan-700" },
+            { id: 3, title: "Digital India & Telecom Infrastructure", icon: "fa-network-wired", color: "from-teal-600 to-emerald-700" },
+            { id: 4, title: "Important National Initiatives & Achievements", icon: "fa-indian-rupee-sign", color: "from-emerald-600 to-green-700" },
+            { id: 5, title: "Secure Usage of Mobile Devices & Mobile Apps", icon: "fa-mobile-screen-button", color: "from-amber-600 to-orange-700" },
+            { id: 6, title: "Consumer Protection & Cybersecurity", icon: "fa-shield-halved", color: "from-rose-600 to-red-700" },
+            { id: 7, title: "5G & Next-Generation Telecommunications", icon: "fa-tower-cell", color: "from-purple-600 to-violet-700" },
+            { id: 8, title: "Indigenous Technology & Manufacturing", icon: "fa-microchip", color: "from-fuchsia-600 to-pink-700" },
+            { id: 9, title: "BharatNet & Rural Connectivity", icon: "fa-tree", color: "from-green-600 to-teal-800" },
+            { id: 10, title: "Research, Innovation & Emerging Technologies", icon: "fa-robot", color: "from-blue-600 to-cyan-800" },
+            { id: 11, title: "Telecom Reforms & Spectrum Management", icon: "fa-wave-square", color: "from-amber-600 to-yellow-700" },
+            { id: 12, title: "Satellite Communications & Connectivity", icon: "fa-satellite", color: "from-indigo-600 to-slate-800" }
+        ];
+
+        const MNEMONICS = [
+            {
+                domain: "Helplines & Short Codes",
+                badge: "CRITICAL",
+                items: [
+                    { code: "112", desc: "Single Emergency Helpline (Police, Ambulance, Fire)" },
+                    { code: "1930", desc: "Cybercrime Financial Fraud Helpline (Golden Hour!)" },
+                    { code: "1909", desc: "DND (Do Not Disturb) & Spam Complaint Helpline" },
+                    { code: "1098", desc: "CHILDLINE Helpline for children in need of help" },
+                    { code: "1900", desc: "SMS 'PORT <Mobile>' to get UPC (Unique Porting Code)" },
+                    { code: "14422", desc: "SMS 'KYM <IMEI>' to verify second-hand phones" },
+                    { code: "1963", desc: "Report international calls spoofing +91 numbers" },
+                    { code: "*#06#", desc: "Display phone's 15-digit IMEI number(s)" },
+                    { code: "*#07#", desc: "Display phone's Specific Absorption Rate (SAR)" },
+                    { code: "*99#", desc: "USSD Code for offline UPI banking on basic phones" },
+                    { code: "140 Series", desc: "Mandatory number prefix for registered telemarketers" },
+                    { code: "3x Power", desc: "Panic button feature: Press power button 3 times for 112" }
+                ]
+            },
+            {
+                domain: "Key Dates & Milestones",
+                badge: "CHRONOLOGY",
+                items: [
+                    { code: "1850 / 1851", desc: "1st experimental telegraph line: Kolkata to Diamond Harbour (Dr. O'Shaughnessy)" },
+                    { code: "1869", desc: "India becomes an official member of ITU (Geneva)" },
+                    { code: "1876", desc: "Alexander Graham Bell invents practical telephone" },
+                    { code: "1882", desc: "First telephone exchanges in Kolkata, Mumbai, Chennai" },
+                    { code: "1895", desc: "J.C. Bose demonstrates mmWave wireless in Kolkata" },
+                    { code: "1984", desc: "C-DOT set up under Sam Pitroda ('Father of Telecom Revolution')" },
+                    { code: "31 July 1995", desc: "First mobile call (Jyoti Basu to Sukh Ram)" },
+                    { code: "15 Aug 1995", desc: "VSNL launches public internet in India" },
+                    { code: "1997", desc: "TRAI established under TRAI Act 1997" },
+                    { code: "1 Oct 2022", desc: "5G officially launched in India" },
+                    { code: "20-21 Dec 2023", desc: "Telecommunications Act 2023 passed (Replaced 1885 & 1933 Acts)" }
+                ]
+            },
+            {
+                domain: "5G Use-Case Families & Spectrum",
+                badge: "TECH SPECS",
+                items: [
+                    { code: "eMBB", desc: "Enhanced Mobile Broadband: High speeds (4K video, AR/VR)" },
+                    { code: "URLLC", desc: "Ultra-Reliable Low-Latency: ~1ms delay (Robotic Surgery, Autonomous cars)" },
+                    { code: "mMTC", desc: "Massive Machine-Type Comms: High density IoT (~1M devices/km²)" },
+                    { code: "700 MHz", desc: "Low-Band Spectrum: Long range, ideal for rural coverage" },
+                    { code: "3.3 - 3.6 GHz", desc: "Mid-Band (Band n78): Optimal balance of speed & range" },
+                    { code: "26 GHz", desc: "High-Band (mmWave): Massive bandwidth, short reach" },
+                    { code: "SAR Limit", desc: "1.6 W/kg averaged over 1 gram of body tissue" },
+                    { code: "EMF Towers", desc: "Aligned with ICNIRP (5 W/m² 2025, 10 W/m² Sept 2026)" }
+                ]
+            },
+            {
+                domain: "Government Portals & Schemes",
+                badge: "PORTALS",
+                items: [
+                    { code: "Sanchar Saathi", desc: "sancharsaathi.gov.in (Chakshu, CEIR, TAFCOP, KYM)" },
+                    { code: "Chakshu", desc: "Report suspected fraud calls/SMS within 30 days" },
+                    { code: "TAFCOP", desc: "Check all mobile SIM connections registered in your name" },
+                    { code: "CEIR", desc: "Block lost/stolen phone handsets across all Indian TSPs" },
+                    { code: "PM-WANI", desc: "Public Wi-Fi via PDO, PDOA, App Providers & C-DOT Central Registry" },
+                    { code: "CBuD", desc: "Call Before u Dig app prevents underground fiber line cuts" },
+                    { code: "Tarang Sanchar", desc: "Check nearby mobile tower locations and EMF safety reports" },
+                    { code: "JAM Trinity", desc: "Jan Dhan + Aadhaar + Mobile = Direct Benefit Transfer (DBT)" }
+                ]
+            }
+        ];
+
+        // ==========================================
+        // SHUFFLE ALGORITHM (Fisher-Yates)
+        // Shuffles options and dynamically recalculates correct index 'a'
+        // ==========================================
+        function shuffleQuestionOptions(question) {
+            // Create array of option objects tracking original text & correct flag
+            let optionsWithFlag = question.o.map((optText, index) => ({
+                text: optText,
+                isCorrect: index === question.a
+            }));
+
+            // Fisher-Yates shuffle
+            for (let i = optionsWithFlag.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [optionsWithFlag[i], optionsWithFlag[j]] = [optionsWithFlag[j], optionsWithFlag[i]];
+            }
+
+            // Map back to question format with randomized options and new correct index
+            return {
+                ...question,
+                o: optionsWithFlag.map(item => item.text),
+                a: optionsWithFlag.findIndex(item => item.isCorrect)
+            };
+        }
+
+        // ==========================================
+        // 2. COMPREHENSIVE QUESTION BANK GENERATOR
+        // (20 Questions per domain x 12 = 240 Qs)
+        // ==========================================
+        const questionBank = {};
+
+        function generateAllQuestions() {
+            // Raw question data with answers originally at index 0 before shuffle
+            const rawBank = {
+                1: [
+                    { q: "What does the word 'telecommunication' literally mean from its Greek and Latin roots?", o: ["Communication over a distance using electronic/electromagnetic signals", "Fast electrical signal transmission across copper cables", "Wireless phone talking using radio base stations", "Digital code transmission across satellite links"], a: 0, e: "Tele comes from Greek (far) and communicare from Latin (to share)." },
+                    { q: "Where was India's first experimental telegraph line laid in 1850/1851?", o: ["Kolkata to Diamond Harbour", "Mumbai to Thane", "Delhi to Agra", "Chennai to Bengaluru"], a: 0, e: "Dr. William Brooke O'Shaughnessy opened India's first telegraph line between Kolkata and Diamond Harbour." },
+                    { q: "Who is known as the 'Father of the Indian Telecom Revolution'?", o: ["Sam Pitroda", "J.C. Bose", "Alexander Graham Bell", "Vikram Sarabhai"], a: 0, e: "Sam Pitroda led C-DOT established in 1984 to design indigenous telephone exchanges suitable for India." },
+                    { q: "When was the telegram service in India officially shut down by BSNL?", o: ["2013", "2008", "2015", "2000"], a: 0, e: "The telegram service served for over 160 years before ending in 2013 due to SMS and mobile phones." },
+                    { q: "When was India's first commercial mobile phone call made?", o: ["31 July 1995", "15 August 1995", "26 January 1994", "1 October 2022"], a: 0, e: "Made between Jyoti Basu (West Bengal CM) and Sukh Ram (Union Telecom Minister)." },
+                    { q: "Which organisation launched public commercial internet in India on 15 August 1995?", o: ["VSNL", "BSNL", "MTNL", "Bharti Airtel"], a: 0, e: "Videsh Sanchar Nigam Limited (VSNL) introduced public internet." },
+                    { q: "In which year did India become a member of the International Telecommunication Union (ITU)?", o: ["1869", "1947", "1950", "1997"], a: 0, e: "India has been an ITU member since 1869." },
+                    { q: "Where was India's first automatic telephone exchange installed in 1913-14?", o: ["Shimla", "Kolkata", "Mumbai", "New Delhi"], a: 0, e: "India's first automatic exchange was set up in Shimla." },
+                    { q: "What was demonstrated by Indian scientist J.C. Bose in Kolkata in 1895?", o: ["Wireless millimetre waves", "Fibre optic cable", "Satellite communications", "Digital voice encoding"], a: 0, e: "J.C. Bose demonstrated wireless millimetre wave transmission before Marconi's commercial patent." },
+                    { q: "Which prefix must be added when calling a mobile number from a landline since Jan 2021?", o: ["0", "+91", "91", "100"], a: 0, e: "Landline-to-mobile calls require a prefix of '0'." },
+                    { q: "What does the 'G' stand for in 2G, 3G, 4G, and 5G?", o: ["Generation", "Gigabit", "Global", "Ground"], a: 0, e: "'G' stands for Generation of mobile communication." },
+                    { q: "Which mobile technology generation introduced digital voice and SMS (GSM)?", o: ["2G", "1G", "3G", "4G"], a: 0, e: "1G was purely analog; 2G introduced digital voice and SMS (GSM)." },
+                    { q: "What theoretical peak data rate did GPRS (2.5G) offer?", o: ["About 171 kbps", "2 Mbps", "100 Mbps", "1 Gbps"], a: 0, e: "GPRS introduced packet mobile data with a peak rate around 171 kbps." },
+                    { q: "Which core network standard defines 4G LTE technology?", o: ["All-IP packet-switched core", "Analog circuit-switched core", "Manual operator trunking core", "Satellite-only core"], a: 0, e: "4G LTE is built on a fully IP-based packet-switched core." },
+                    { q: "When were 5G commercial services officially launched in India?", o: ["1 October 2022", "15 August 2020", "1 January 2023", "31 July 2021"], a: 0, e: "5G was launched on 1 October 2022." },
+                    { q: "Which database in a GSM network temporarily holds info about visiting subscribers?", o: ["VLR (Visitor Location Register)", "HLR", "MSC", "BTS"], a: 0, e: "VLR holds temporary visitor info; HLR holds permanent subscriber records." },
+                    { q: "Which public sector company was formed in 2000 from DoT's service operations?", o: ["BSNL", "MTNL", "TCIL", "C-DOT"], a: 0, e: "Bharat Sanchar Nigam Limited (BSNL) was formed in 2000." },
+                    { q: "Where was 3G mobile service first launched in India in 2008?", o: ["Delhi", "Mumbai", "Kolkata", "Chennai"], a: 0, e: "3G was first launched in Delhi in 2008." },
+                    { q: "Which law replaced the old Indian Telegraph Act, 1885 and Wireless Telegraphy Act, 1933?", o: ["Telecommunications Act, 2023", "IT Act, 2000", "TRAI Act, 1997", "DPDP Act, 2023"], a: 0, e: "The Telecommunications Act, 2023 repealed the legacy 1885 and 1933 telecom acts." },
+                    { q: "Why did digital communication replace analog communication?", o: ["Digital turns info into bits, allowing efficient processing, compression & protection", "Digital signals travel faster than light", "Analog cables were banned internationally", "Digital requires no electrical power"], a: 0, e: "Digital signals represent info as numbers (bits) which can be processed and protected against noise." }
+                ],
+                2: [
+                    { q: "Under which list of the Indian Constitution does Telecommunications fall?", o: ["Union List", "State List", "Concurrent List", "Residuary List"], a: 0, e: "Telecom is a Central subject under the Union List." },
+                    { q: "Where is the headquarters of the Department of Telecommunications (Sanchar Bhawan)?", o: ["New Delhi", "Mumbai", "Bengaluru", "Kolkata"], a: 0, e: "DoT HQ is at Sanchar Bhawan, New Delhi." },
+                    { q: "How many Licensed Service Areas (LSAs) is India divided into for telecom?", o: ["22", "28", "36", "15"], a: 0, e: "India is divided into 22 Licensed Service Areas (LSAs)." },
+                    { q: "Which body regulates tariffs and Quality of Service (QoS) in Indian telecom?", o: ["TRAI", "TDSAT", "DoT", "CERT-In"], a: 0, e: "TRAI (established 1997) is the independent regulator." },
+                    { q: "Which tribunal settles disputes between telecom licensors, licensees, and consumers?", o: ["TDSAT", "TRAI", "NCLT", "CCPA"], a: 0, e: "TDSAT handles dispute settlement and appeals under TRAI Act." },
+                    { q: "When is World Telecommunication and Information Society Day celebrated annually?", o: ["17 May", "31 July", "15 August", "2 October"], a: 0, e: "17 May marks the founding of ITU in 1865." },
+                    { q: "What does BTS stand for in mobile network terminology?", o: ["Base Transceiver Station", "Broadband Tower System", "Base Terminal Switch", "Binary Telecom Service"], a: 0, e: "BTS is the technical name for a mobile tower." },
+                    { q: "What is the process called when a moving call switches from one cell to another without disconnecting?", o: ["Handover", "Roaming", "Backhaul", "Sideloading"], a: 0, e: "Handover transfers a live call seamlessly between cells." },
+                    { q: "What unit is wave frequency measured in?", o: ["Hertz (Hz)", "Decibel (dBm)", "Watt per sq meter", "Mbps"], a: 0, e: "Frequency is cycles per second, measured in Hertz (Hz)." },
+                    { q: "Is sound an electromagnetic wave?", o: ["No, sound is a mechanical wave requiring a medium", "Yes, sound travels at speed of light", "Yes, sound is radio frequency", "Only digital sound is electromagnetic"], a: 0, e: "Sound requires air/medium; radio waves are electromagnetic waves." },
+                    { q: "What type of radiation is used by mobile phones, towers, and Wi-Fi?", o: ["Non-ionising radiation", "Ionising radiation", "Nuclear radiation", "X-Ray radiation"], a: 0, e: "RF radio waves are non-ionising radiation." },
+                    { q: "Which portal allows citizens to check mobile towers near them and their EMF compliance?", o: ["Tarang Sanchar", "Sanchar Saathi", "GatiShakti", "Chakshu"], a: 0, e: "Tarang Sanchar portal displays tower locations and EMF compliance." },
+                    { q: "What emergency feature sends disaster warning broadcasts to all phones in an affected area?", o: ["Cell Broadcast", "Unicast SMS", "IVR Call", "USSD Push"], a: 0, e: "Cell Broadcast delivers 1-to-many emergency warnings instantly without network congestion." },
+                    { q: "What does COW stand for in disaster telecom recovery?", o: ["Cell on Wheels", "Coverage over Wireless", "Central Operation Web", "Core Optical Wire"], a: 0, e: "COW is a mobile tower on a vehicle deployed to restore quick coverage." },
+                    { q: "What is Tele-density?", o: ["Number of telephone connections per 100 people", "Tower power output per km²", "Internet speed in Mbps", "Number of SIMs per tower"], a: 0, e: "Tele-density measures phone penetration per 100 population." },
+                    { q: "Which number is the single national emergency helpline in India?", o: ["112", "100", "108", "1930"], a: 0, e: "112 is the unified emergency number for Police, Fire, and Ambulance." },
+                    { q: "Why does a phone battery drain faster in a lift or basement?", o: ["Phone boosts transmit power searching for weak signals", "Battery freezes indoors", "Screen brightness increases", "Wi-Fi turns off"], a: 0, e: "Weak signal forces the phone to transmit at maximum power to reach distant towers." },
+                    { q: "Are unauthorised mobile signal boosters legal in India?", o: ["No, they cause harmful interference to nearby towers", "Yes, anyone can buy them", "Yes, if bought online", "Allowed in villages only"], a: 0, e: "Unauthorised boosters transmit illegally on operator spectrum and disrupt networks." },
+                    { q: "What does CSSR stand for in network quality reporting?", o: ["Call Setup Success Rate", "Core Service Speed Rate", "Cell Signal Strength Ratio", "Customer System Support Rate"], a: 0, e: "CSSR measures the percentage of call attempts that connect successfully." },
+                    { q: "Which frequency band is commonly shared by home Wi-Fi, Bluetooth, and microwave ovens?", o: ["2.4 GHz", "700 MHz", "26 GHz", "5 GHz"], a: 0, e: "The 2.4 GHz ISM band is shared by Wi-Fi, Bluetooth, and microwaves." }
+                ],
+                3: [
+                    { q: "When was the Digital India programme launched?", o: ["2015", "2014", "2019", "2020"], a: 0, e: "Digital India was launched in 2015." },
+                    { q: "Which optical principle allows optical fibre cables to carry light signals without escaping?", o: ["Total Internal Reflection", "Refraction", "Diffraction", "Polarisation"], a: 0, e: "Light bounces inside the fibre core via total internal reflection." },
+                    { q: "What percentage of India's international internet traffic is carried by undersea cables?", o: ["Over 95%", "50%", "20%", "100% via satellite"], a: 0, e: "Over 95% of international data travels via submarine cables." },
+                    { q: "Which city is India's primary submarine cable landing hub?", o: ["Mumbai", "Kochi", "Chennai", "Kolkata"], a: 0, e: "Mumbai is the main landing hub for international undersea cables." },
+                    { q: "How many bits are in an IPv6 address compared to 32 bits in IPv4?", o: ["128 bits", "64 bits", "256 bits", "512 bits"], a: 0, e: "IPv6 uses 128-bit addresses." },
+                    { q: "What does DNS stand for in internet technology?", o: ["Domain Name System", "Digital Network Server", "Direct Node Service", "Data Name Standard"], a: 0, e: "DNS translates human domain names into IP addresses." },
+                    { q: "If your internet connection speed is 100 Mbps, what is the maximum theoretical download rate in Megabytes per second (MB/s)?", o: ["12.5 MB/s", "100 MB/s", "50 MB/s", "8 MB/s"], a: 0, e: "1 Byte = 8 bits, so 100 Mbps / 8 = 12.5 MB/s." },
+                    { q: "What is the single-window portal for Right of Way (RoW) approvals for telecom infrastructure?", o: ["GatiShakti Sanchar", "Sanchar Saathi", "Tarang Sanchar", "DigiLocker"], a: 0, e: "GatiShakti Sanchar streamlines RoW approvals." },
+                    { q: "What is 'Dark Fibre'?", o: ["Laid optical fibre that is not yet active/lit", "Damaged fibre cable", "Fibre used at night", "Undersea cable"], a: 0, e: "Dark fibre is unused laid optical fibre infrastructure." },
+                    { q: "What is the link between a mobile tower and the core network called?", o: ["Backhaul", "RAN", "Last Mile", "Sidelink"], a: 0, e: "Backhaul connects cell site towers to the central core network." },
+                    { q: "What app provides a single platform for pan-India e-governance services?", o: ["UMANG", "DigiLocker", "BHIM", "Sanchar Saathi"], a: 0, e: "UMANG offers single-window access to multi-department G2C services." },
+                    { q: "What are village-level centers that deliver G2C internet services in rural areas called?", o: ["Common Services Centres (CSCs)", "PDO", "POS", "LSA"], a: 0, e: "CSCs deliver e-services across rural Panchayats." },
+                    { q: "What is FTTH technology commonly based on?", o: ["GPON (Gigabit Passive Optical Network)", "GSM", "2.4 GHz Wi-Fi", "USSD"], a: 0, e: "FTTH uses GPON technology to deliver optical broadband to homes." },
+                    { q: "What protocol automatically assigns IP addresses to devices on a network?", o: ["DHCP", "DNS", "NAT", "SIP"], a: 0, e: "DHCP (Dynamic Host Configuration Protocol) assigns IP addresses automatically." },
+                    { q: "What technology allows multiple private devices to share a single public IP address?", o: ["NAT (Network Address Translation)", "DHCP", "DNS", "PoE"], a: 0, e: "NAT enables IP sharing." },
+                    { q: "What is a dedicated point-to-point data connection provided to a single business customer called?", o: ["Leased Line", "Public Wi-Fi", "Ad-hoc network", "Hotspot"], a: 0, e: "Leased lines provide dedicated unshared bandwidth." },
+                    { q: "What technology carries electrical power and data on a single Ethernet cable?", o: ["PoE (Power over Ethernet)", "OFC", "GPON", "VoWiFi"], a: 0, e: "PoE powers network devices via Ethernet." },
+                    { q: "What are Internet Exchange Points (IXPs)?", o: ["Facilities where telecom networks exchange internet traffic directly", "Tower manufacturing plants", "SIM sales shops", "Cybercrime police stations"], a: 0, e: "IXPs interconnect TSPs and networks to exchange local traffic directly." },
+                    { q: "What do Content Delivery Networks (CDNs) do?", o: ["Cache content on regional servers so web pages load faster", "Lay underwater cables", "Sell SIM cards", "Issue mobile spectrum"], a: 0, e: "CDNs replicate data close to end-users to reduce latency." },
+                    { q: "What NBM 2.0 target is set for optical fibre connectivity in villages by 2030?", o: ["About 2.70 lakh villages at 95% uptime", "10,000 villages", "50,000 villages", "1 lakh villages"], a: 0, e: "NBM 2.0 targets ~2.70 lakh villages connected with fibre." }
+                ],
+                4: [
+                    { q: "What USSD code allows UPI banking on basic phones without internet?", o: ["*99#", "*#06#", "*#07#", "*121#"], a: 0, e: "*99# works via USSD for financial transactions without data." },
+                    { q: "What does the 'JAM' trinity stand for?", o: ["Jan Dhan, Aadhaar, Mobile", "Jio, Airtel, MTNL", "Joint Account Management", "Java, Android, Mobile"], a: 0, e: "JAM = Jan Dhan bank accounts + Aadhaar identity + Mobile phones." },
+                    { q: "What scheme expands public Wi-Fi hotspots via local shopkeeper PDOs?", o: ["PM-WANI", "BharatNet", "Digital India", "Sanchar Mitra"], a: 0, e: "PM-WANI (Prime Minister Wi-Fi Access Network Interface) enables local PDO hotspots." },
+                    { q: "Which app alerts asset owners before road excavation to prevent underground utility damage?", o: ["Call Before u Dig (CBuD)", "Chakshu", "SACHET", "GatiShakti"], a: 0, e: "CBuD prevents accidental damage to fiber and gas pipelines." },
+                    { q: "Which NDMA-associated portal delivers location-specific disaster warnings to phones?", o: ["SACHET", "Sanchar Saathi", "TAFCOP", "SWAYAM"], a: 0, e: "SACHET provides real-time location disaster alerts." },
+                    { q: "Do you ever need to enter your UPI PIN to RECEIVE money?", o: ["No, PIN is ONLY entered to pay/send money", "Yes, always required", "Yes, for QR codes", "Only for amounts > Rs 1000"], a: 0, e: "UPI PIN is exclusively for approving outgoing payments." },
+                    { q: "What total internet connections milestone did India cross in 2025?", o: ["100 Crore (1 Billion)", "50 Crore", "200 Crore", "10 Crore"], a: 0, e: "India crossed 100 crore total internet connections in 2025." },
+                    { q: "Which organisation developed the Unified Payments Interface (UPI)?", o: ["NPCI", "RBI", "DoT", "TRAI"], a: 0, e: "National Payments Corporation of India (NPCI) created UPI." },
+                    { q: "What is the name of NCERT's national school education digital platform?", o: ["DIKSHA", "SWAYAM", "e-Sanjeevani", "UMANG"], a: 0, e: "DIKSHA provides digital textbooks and e-content." },
+                    { q: "What is India Stack?", o: ["Collection of open APIs like Aadhaar, UPI & DigiLocker", "A supercomputer", "A telecom tower model", "5G network stack"], a: 0, e: "India Stack is India's open digital public infrastructure." },
+                    { q: "Who operates the Central Registry in the PM-WANI framework?", o: ["C-DOT", "TRAI", "NIC", "BSNL"], a: 0, e: "C-DOT maintains the central registry for PM-WANI." },
+                    { q: "What entity in PM-WANI sets up local Wi-Fi hotspots without requiring any licence or fee?", o: ["Public Data Office (PDO)", "PDO Aggregator", "App Provider", "TSP"], a: 0, e: "PDOs require no licence or fee to provide Wi-Fi." },
+                    { q: "What is the government platform for free online higher education courses?", o: ["SWAYAM", "DIKSHA", "e-Sanjeevani", "Chakshu"], a: 0, e: "SWAYAM offers free online college/higher education courses." },
+                    { q: "What is e-Sanjeevani?", o: ["Government telemedicine service for remote doctor consultations", "SIM registration portal", "E-waste app", "Disaster helpline"], a: 0, e: "e-Sanjeevani provides national telemedicine consultation." },
+                    { q: "What DoT scheme engages school/college students to spread telecom awareness and digital literacy?", o: ["Sanchar Mitra", "Digital India", "PM-WANI", "CBuD"], a: 0, e: "Sanchar Mitra involves students in outreach activities." },
+                    { q: "What is India Mobile Congress (IMC)?", o: ["India's flagship annual telecom and digital tech event", "A political party", "A regulatory board", "A satellite launch mission"], a: 0, e: "IMC is India's premier annual telecom technology exhibition." },
+                    { q: "What system enables Direct Benefit Transfer (DBT) directly into beneficiaries' bank accounts?", o: ["JAM Trinity", "PM-WANI", "CBuD", "DND"], a: 0, e: "Jan Dhan, Aadhaar, and Mobile together enable leak-free DBT." },
+                    { q: "Is a licence required to open a PM-WANI Public Data Office (PDO)?", o: ["No licence or fee is needed", "Yes, from DoT", "Yes, from TRAI", "Yes, from Police"], a: 0, e: "PDOs need no formal licence or fee to start Wi-Fi." },
+                    { q: "What feature on a UPI payment app reads payment/merchant information?", o: ["QR Code", "IMEI Code", "USSD Code", "PIN Code"], a: 0, e: "QR codes encode merchant payment details." },
+                    { q: "When did broadband connections in India cross the 100 crore (1 billion) landmark?", o: ["November 2025", "January 2022", "August 2020", "December 2023"], a: 0, e: "Broadband connections crossed 100 crore in November 2025." }
+                ],
+                5: [
+                    { q: "How many digits make up a standard handset IMEI number?", o: ["15 digits", "10 digits", "12 digits", "16 digits"], a: 0, e: "IMEI is a 15-digit unique device identifier." },
+                    { q: "What USSD code reveals a smartphone's IMEI number?", o: ["*#06#", "*#07#", "*99#", "*#121#"], a: 0, e: "Dialing *#06# displays the device IMEI." },
+                    { q: "What is the primary risk of installing unknown APK files ('sideloading')?", o: ["Bypasses app store safety checks and may install malware/trojans", "Consumes 5G spectrum", "Deletes camera photos", "Cancels SIM card"], a: 0, e: "Sideloading APKs outside official stores bypasses security scans." },
+                    { q: "What is 'Juice Jacking'?", o: ["Data theft or malware injection via compromised public USB charging ports", "Stealing phone battery power", "Sim card duplication", "Fake tower setup"], a: 0, e: "Juice jacking exploits USB data lines while charging at public kiosks." },
+                    { q: "What USSD code displays a phone's Specific Absorption Rate (SAR) limit?", o: ["*#07#", "*#06#", "*99#", "*1900#"], a: 0, e: "Dialing *#07# checks the SAR rating." },
+                    { q: "What is the handset SAR limit prescribed in India?", o: ["1.6 W/kg averaged over 1g of tissue", "10 W/kg", "0.5 W/kg", "5.0 W/kg"], a: 0, e: "India mandates a maximum SAR of 1.6 W/kg averaged over 1 gram of tissue." },
+                    { q: "What should be your FIRST action if your mobile phone is lost or stolen?", o: ["Contact provider immediately to block the SIM card", "Buy a new phone", "Post on social media", "Reset bank password"], a: 0, e: "Blocking the SIM stops fraudsters from receiving SMS OTPs." },
+                    { q: "What is an eSIM?", o: ["An embedded digital SIM built directly into device hardware", "An emergency SIM card", "A satellite SIM", "An external memory card"], a: 0, e: "eSIM is permanently built-in and activated via carrier profile download." },
+                    { q: "What is 'Cyber Hygiene'?", o: ["Practicing regular safe security habits online (passwords, logouts, 2FA)", "Wiping screen with alcohol", "Deleting old contacts", "Changing SIM monthly"], a: 0, e: "Cyber hygiene refers to routine daily safe digital practices." },
+                    { q: "What feature triggers an emergency 112 call on phones sold in India?", o: ["Pressing power button 3 times quickly", "Holding volume down", "Swiping right twice", "Dialing 000"], a: 0, e: "Pressing the power button 3 times initiates the panic emergency call." },
+                    { q: "What SMS helpline facility verifies if a second-hand handset's IMEI is genuine or blacklisted?", o: ["SMS 'KYM <15-digit IMEI>' to 14422", "SMS 'PORT' to 1900", "Dial *99#", "SMS 'DND' to 1909"], a: 0, e: "KYM (Know Your Mobile) via 14422 checks handset status." },
+                    { q: "What distinguishes an IMEI from an IMSI?", o: ["IMEI identifies the handset; IMSI identifies the subscriber SIM", "IMEI is 10 digits; IMSI is 15 digits", "IMEI changes when SIM changes", "IMSI is printed on the phone box"], a: 0, e: "IMEI belongs to handset hardware; IMSI is on the SIM." },
+                    { q: "What does airplane mode do on a mobile device?", o: ["Switches off all wireless transmissions (calls, cellular data, Wi-Fi)", "Increases 5G speed", "Locks phone screen", "Deletes temp files"], a: 0, e: "Airplane mode disables RF radio transmitters." },
+                    { q: "What is a 'Brute-Force' cyber attack on a password?", o: ["Automated trial of millions of combinations per second", "Stealing phone hardware", "Sending fake SMS", "Intercepting Wi-Fi"], a: 0, e: "Brute-force attacks guess passwords systematically using computing power." },
+                    { q: "What does the 's' in 'https://' stand for?", o: ["Secure (connection is encrypted)", "System", "Speed", "Standard"], a: 0, e: "HTTPS indicates an encrypted SSL/TLS connection." },
+                    { q: "What does a VPN (Virtual Private Network) do?", o: ["Creates an encrypted connection tunnel over a public network", "Boosts battery life", "Increases RAM speed", "Generates free OTPs"], a: 0, e: "VPN encrypts internet traffic from public exposure." },
+                    { q: "What hidden metadata in photo files can expose exact GPS location coordinates?", o: ["EXIF metadata", "APK file", "URL header", "IP address"], a: 0, e: "EXIF data stores location & camera parameters in images." },
+                    { q: "What is proper respectful digital behavior online called?", o: ["Netiquette", "Sideloading", "Cyber hygiene", "Phishing"], a: 0, e: "Netiquette = Network Etiquette." },
+                    { q: "Where should old discarded smartphones and electronic devices be disposed of?", o: ["Through authorized e-waste recyclers", "In regular dustbins", "Burned in open air", "Buried underground"], a: 0, e: "E-waste must be processed safely via authorized channels." },
+                    { q: "What authentication mechanism requires two distinct verification factors (e.g., password + OTP)?", o: ["Two-Factor Authentication (2FA)", "Biometric only", "Single Sign-On", "PIN lock"], a: 0, e: "2FA adds an extra layer of security beyond passwords." }
+                ],
+                6: [
+                    { q: "Which DoT citizen portal facility allows reporting of suspected fraud communications within 30 days?", o: ["Chakshu", "CEIR", "TAFCOP", "KYM"], a: 0, e: "Chakshu is designed to report suspicious calls/SMS before money is lost." },
+                    { q: "What helpline number should you call IMMEDIATELY if you lose money to online financial fraud?", o: ["1930", "112", "1909", "1098"], a: 0, e: "1930 is the National Cybercrime Financial Fraud Helpline." },
+                    { q: "What does 'Digital Arrest' scam involve?", o: ["Fraudsters posing as law agencies on video calls demanding money", "Police arresting someone online legally", "Locking phone screen remotely", "Blocking bank account via SMS"], a: 0, e: "Digital arrest is a complete scam; no real agency arrests over video calls." },
+                    { q: "What SMS suffix header indicates a commercial Transactional message?", o: ["-T", "-P", "-S", "-G"], a: 0, e: "Commercial headers end in -P (Promotional), -S (Service), -T (Transactional), -G (Govt)." },
+                    { q: "How many mobile connections can an individual normally hold in India (outside J&K, Assam, NE)?", o: ["Up to 9 connections", "Up to 6", "Unlimited", "Up to 2"], a: 0, e: "The maximum limit is 9 connections (6 in J&K, Assam, & North East)." },
+                    { q: "What is the mandatory cooling period after a SIM swap during which mobile porting is blocked?", o: ["7 days", "24 hours", "30 days", "90 days"], a: 0, e: "Porting is prohibited for 7 days after a SIM replacement for safety." },
+                    { q: "Which section of IT Act 2000 punishes cheating by personation using computer resources?", o: ["Section 66D", "Section 66C", "Section 66A", "Section 420"], a: 0, e: "Section 66D covers cheating by impersonation digitally." },
+                    { q: "What does TAFCOP facility on Sanchar Saathi do?", o: ["Lists all mobile connections registered in your name", "Blocks lost handsets", "Tests internet speed", "Reports spam calls"], a: 0, e: "TAFCOP shows all SIM cards issued against your identity." },
+                    { q: "Under DPDP Act 2023, what is the individual whose personal data is collected called?", o: ["Data Principal", "Data Fiduciary", "Data Processor", "Data Owner"], a: 0, e: "The citizen/person is the 'Data Principal'." },
+                    { q: "What happens if you dial *401# followed by a stranger's phone number?", o: ["It forwards all your incoming calls to that fraudster", "It upgrades SIM to 5G", "It blocks spam", "It boosts signal"], a: 0, e: "*401# activates unconditional call forwarding trap." },
+                    { q: "What helpline number is dedicated to reporting spam calls and registering for DND?", o: ["1909", "1930", "112", "1900"], a: 0, e: "1909 is the TRAI Do Not Disturb helpline." },
+                    { q: "What number series must registered telemarketers use for promotional calls?", o: ["140 series", "190 series", "1800 series", "910 series"], a: 0, e: "140 series is mandatory for telemarketing calls." },
+                    { q: "What is the national helpline for children in need of care and protection?", o: ["1098", "1930", "112", "1909"], a: 0, e: "1098 is CHILDLINE." },
+                    { q: "What is 'Smishing'?", o: ["Phishing conducted through SMS text messages containing malicious links", "Voice call fraud", "Email scam", "Bluetooth hack"], a: 0, e: "Smishing = SMS + Phishing." },
+                    { q: "What is 'Vishing'?", o: ["Phishing conducted through voice calls posing as bank officials", "SMS fraud", "Video scam", "Virus installation"], a: 0, e: "Vishing = Voice + Phishing." },
+                    { q: "What is 'Typosquatting'?", o: ["Creating look-alike fake URLs (e.g., mybnak.com) to trick users", "Hacking Wi-Fi", "Stealing SIM card", "Sending mass emails"], a: 0, e: "Typosquatting relies on common typing mistakes in domain names." },
+                    { q: "Which agency handles national cyber incident response under MeitY?", o: ["CERT-In", "14C", "NCIIPC", "TRAI"], a: 0, e: "Indian Computer Emergency Response Team (CERT-In)." },
+                    { q: "What system classifies mobile numbers as Medium, High, or Very High risk to prevent fraud?", o: ["Financial Fraud Risk Indicator (FRI)", "ASTR", "TAFCOP", "DND"], a: 0, e: "FRI is DoT's risk indicator integrated into the Digital Intelligence Platform." },
+                    { q: "How long must disconnected mobile numbers be held before reassigning to new customers?", o: ["At least 90 days", "30 days", "7 days", "1 year"], a: 0, e: "Disconnected numbers cannot be reissued for at least 90 days." },
+                    { q: "Which section of IT Act 2000 was struck down by the Supreme Court in 2015?", o: ["Section 66A", "Section 66C", "Section 66D", "Section 43"], a: 0, e: "Section 66A was declared unconstitutional in 2015." }
+                ],
+                7: [
+                    { q: "Which 5G use-case family targets ultra-low delay (~1ms) for applications like remote surgery?", o: ["URLLC", "eMBB", "mMTC", "Vo5G"], a: 0, e: "URLLC stands for Ultra-Reliable Low-Latency Communication." },
+                    { q: "What is the peak theoretical downlink data rate specified by ITU IMT-2020 for 5G?", o: ["20 Gbps", "1 Gbps", "100 Mbps", "10 Gbps"], a: 0, e: "IMT-2020 target peak downlink is 20 Gbps." },
+                    { q: "What technology creates multiple virtual isolated networks over one physical 5G network?", o: ["Network Slicing", "Beamforming", "Massive MIMO", "Carrier Aggregation"], a: 0, e: "Network slicing partitions virtual networks tailored for specific needs." },
+                    { q: "What is the 5G base station technically called?", o: ["gNB (next-generation NodeB)", "eNodeB", "BTS", "MSC"], a: 0, e: "5G base station is gNB; 4G base station is eNodeB." },
+                    { q: "Which Indian operator first launched Standalone (SA) 5G in India?", o: ["Reliance Jio", "Bharti Airtel", "Vodafone Idea", "BSNL"], a: 0, e: "Jio launched Standalone 5G starting October 2022." },
+                    { q: "What antenna technique uses a massive array of elements to direct focused radio beams to users?", o: ["Beamforming & Massive MIMO", "Frequency Reuse", "Handover", "Duplexing"], a: 0, e: "Massive MIMO with Beamforming targets radio energy directly at target devices." },
+                    { q: "Which institute led the indigenous 5G Testbed project dedicated in May 2022?", o: ["IIT Madras", "IIT Delhi", "IISc Bengaluru", "IIT Bombay"], a: 0, e: "8 institutes led by IIT Madras developed the indigenous 5G Testbed." },
+                    { q: "What global 6G patents target is set by the Bharat 6G Alliance for 2030?", o: ["10% of global patents", "50%", "2%", "25%"], a: 0, e: "India aims to hold 10% of global 6G patents by 2030." },
+                    { q: "What is VoNR in 5G networks?", o: ["Voice over New Radio", "Video over Network Access", "Voice on Network Router", "Virtual Optical Node Routing"], a: 0, e: "VoNR handles native voice calls directly over 5G radio." },
+                    { q: "What concept combines sensing environment and wireless communication in 6G?", o: ["ISAC (Integrated Sensing & Comms)", "Open RAN", "eMBB", "QKD"], a: 0, e: "ISAC enables 6G networks to act as radar/sensors while communicating." },
+                    { q: "What 5G use-case family covers high speed 4K streaming and AR/VR?", o: ["eMBB", "URLLC", "mMTC", "ISAC"], a: 0, e: "eMBB (Enhanced Mobile Broadband) handles high data rates." },
+                    { q: "What 5G use-case family handles massive IoT connections (~1 million devices per km²)?", o: ["mMTC", "eMBB", "URLLC", "VoNR"], a: 0, e: "mMTC (Massive Machine-Type Communication) targets dense IoT." },
+                    { q: "What core network does Non-Standalone (NSA) 5G rely upon?", o: ["Existing 4G EPC core", "Standalone 5GC", "GSM 2G core", "Satellite core"], a: 0, e: "NSA 5G pairs 5G radio with existing 4G EPC core." },
+                    { q: "What frequency range defines 5G mmWave spectrum in India?", o: ["26 GHz band", "700 MHz band", "1800 MHz band", "2.4 GHz band"], a: 0, e: "26 GHz is the high-frequency mmWave band." },
+                    { q: "What is a small cell in 5G deployment?", o: ["Low-powered short-range base station deployed densely in crowded areas", "A SIM card chip", "A mobile phone battery", "A satellite dish"], a: 0, e: "Small cells fill coverage gaps and add high capacity." },
+                    { q: "What is Carrier Aggregation?", o: ["Combining multiple frequency blocks to increase bandwidth and speeds", "Sharing towers between TSPs", "Merging two telecom companies", "Combining Wi-Fi and 5G"], a: 0, e: "Carrier aggregation combines separate spectrum bands." },
+                    { q: "What is RSRP in mobile network measurement?", o: ["Reference Signal Received Power", "Radio Service Rate Protocol", "Router Signal Range Path", "Roaming Speed Rating Index"], a: 0, e: "RSRP measures signal strength." },
+                    { q: "What private 5G networks can enterprises set up for their own internal facility use?", o: ["Captive Non-Public Networks (CNPN)", "Public Land Mobile Network", "PM-WANI", "NOFN"], a: 0, e: "CNPN enables dedicated enterprise private 5G." },
+                    { q: "When is commercial 6G technology deployment globally expected?", o: ["Around 2030", "2024", "2050", "2026"], a: 0, e: "6G standardization targets commercial entry around 2030." },
+                    { q: "What peak data rates could sub-terahertz 6G networks theoretically achieve?", o: ["Up to 1 Tbps", "100 Mbps", "20 Gbps", "10 Gbps"], a: 0, e: "6G targets speeds up to 1 Terabit per second." }
+                ],
+                8: [
+                    { q: "What is India's rank in global mobile phone production volume?", o: ["2nd largest producer", "1st largest", "5th largest", "10th largest"], a: 0, e: "India is the 2nd largest producer of mobile phones globally." },
+                    { q: "Which scheme provides financial sales-linked incentives for local telecom manufacturing?", o: ["PLI (Production Linked Incentive)", "PM-WANI", "USOF", "DLI"], a: 0, e: "PLI scheme boosts domestic manufacturing." },
+                    { q: "Which premier R&D centre developed India's indigenous 4G Core network?", o: ["C-DOT", "Tejas Networks", "TCS", "ITI Limited"], a: 0, e: "C-DOT supplied the indigenous 4G EPC core." },
+                    { q: "When was BSNL's Swadeshi 4G network officially launched from Jharsuguda, Odisha?", o: ["27 September 2025", "1 October 2022", "15 August 2024", "26 January 2023"], a: 0, e: "Swadeshi 4G was launched on 27 Sept 2025." },
+                    { q: "What is '5Gi'?", o: ["India's indigenous 5G standard developed via TSDSI", "A 5G SIM card", "A satellite brand", "5th generation internet"], a: 0, e: "5Gi was designed by TSDSI for enhanced rural coverage." },
+                    { q: "What mandatory framework ensures telecom equipment meets technical and safety standards before deployment?", o: ["MTCTE", "CEIR", "SAR", "DND"], a: 0, e: "Mandatory Testing and Certification of Telecom Equipment (MTCTE)." },
+                    { q: "What is Open RAN?", o: ["Open standard allowing mix-and-match of hardware/software vendors", "Free public Wi-Fi", "Unencrypted network", "Open source app"], a: 0, e: "Open RAN decouples hardware and software components across vendors." },
+                    { q: "Which was India's first Public Sector Unit (PSU) set up after independence for telecom manufacturing?", o: ["ITI Limited", "BSNL", "MTNL", "TCIL"], a: 0, e: "Indian Telephone Industries (ITI) Limited was the first telecom PSU." },
+                    { q: "What does OEM stand for in manufacturing?", o: ["Original Equipment Manufacturer", "Optical Electronic Media", "Open Enterprise Module", "Online Export Market"], a: 0, e: "OEM refers to the company producing the original equipment/parts." },
+                    { q: "Which body sets consumer safety quality standards for chargers and phones in India?", o: ["BIS (Bureau of Indian Standards)", "TEC", "TRAI", "WPC"], a: 0, e: "BIS sets safety standards for consumer electronics." },
+                    { q: "What initiative promotes semiconductor and display fab ecosystem in India launched in 2021?", o: ["India Semiconductor Mission", "Make in India", "Digital India", "PLI 2.0"], a: 0, e: "India Semiconductor Mission builds chip manufacturing infrastructure." },
+                    { q: "What is 'Local Value Addition' in mobile phone manufacturing?", o: ["Percentage of product value created inside the country", "Number of local apps installed", "Retail profit margin", "GST tax rate"], a: 0, e: "Local value addition measures国内 components/assembly value." },
+                    { q: "Who led the consortium as system integrator for India's indigenous 4G stack rollout?", o: ["TCS", "Tejas Networks", "C-DOT", "BSNL"], a: 0, e: "Tata Consultancy Services (TCS) led the system integration." },
+                    { q: "Who supplied the Radio Access Network (RAN) equipment for BSNL's Swadeshi 4G?", o: ["Tejas Networks", "C-DOT", "TCS", "ITI"], a: 0, e: "Tejas Networks supplied the radio equipment." },
+                    { q: "What portal allows manufacturers to register devices and obtain IMEI certificates for free?", o: ["Device Setu (ICDR)", "Sanchar Saathi", "Tarang Sanchar", "Saral Sanchar"], a: 0, e: "Device Setu simplifies IMEI registration." },
+                    { q: "What does TSDSI stand for?", o: ["Telecommunications Standards Development Society, India", "Telecom Services & Digital Security Institute", "Technical Standards Division of Systems India", "Telegraph Society of India"], a: 0, e: "TSDSI is India's telecom standards body." },
+                    { q: "What national initiative launched in 2014 encourages manufacturing in India?", o: ["Make in India", "Digital India", "Startup India", "Skill India"], a: 0, e: "Make in India encourages domestic electronics production." },
+                    { q: "What does DLI scheme focus on in electronics design?", o: ["Design Linked Incentive (rewards design work done in India)", "Direct Land Investment", "Digital Line Integration", "Device License Index"], a: 0, e: "DLI incentivizes IC and chip design work in India." },
+                    { q: "What is the 'DSS' vision articulated for Indian technology?", o: ["Design in India, Solve for India, Scale from India", "Digital Service System", "Direct Spectrum Sharing", "Data Security Standard"], a: 0, e: "DSS = Design in India, Solve for India, Scale from India." },
+                    { q: "Does MTCTE certification apply to household refrigerators?", o: ["No, MTCTE applies only to notified telecom equipment", "Yes, all electronics", "Yes, if connected to Wi-Fi", "Only imported ones"], a: 0, e: "MTCTE specifically covers notified telecom network equipment." }
+                ],
+                9: [
+                    { q: "What was the original name of the BharatNet project launched in 2011?", o: ["National Optical Fibre Network (NOFN)", "Digital India Fibre", "GramNet", "Universal Optical Net"], a: 0, e: "BharatNet began as NOFN in 2011." },
+                    { q: "Which organisation was merged into BSNL in 2022 to accelerate BharatNet execution?", o: ["BBNL", "MTNL", "TCIL", "ITI"], a: 0, e: "Bharat Broadband Network Limited (BBNL) merged into BSNL." },
+                    { q: "What fund was renamed to 'Digital Bharat Nidhi' (DBN) under Telecommunications Act 2023?", o: ["Universal Service Obligation Fund (USOF)", "Telecom R&D Fund", "Digital India Fund", "National Broadband Fund"], a: 0, e: "USOF was renamed Digital Bharat Nidhi (DBN)." },
+                    { q: "What network topology is used in Amended BharatNet to prevent total outage if a cable cuts?", o: ["Ring Topology", "Linear Star", "Bus Topology", "Mesh-only"], a: 0, e: "Ring topology automatically reroutes traffic if a cable snaps." },
+                    { q: "What is the targeted total number of Gram Panchayats covered under BharatNet?", o: ["About 2.5 to 2.64 Lakh GPs", "50,000 GPs", "10 Lakh GPs", "10,000 GPs"], a: 0, e: "BharatNet targets ~2.5 to 2.64 lakh Gram Panchayats." },
+                    { q: "What project was approved in July 2022 to provide 4G signal to ~24,680 uncovered villages?", o: ["4G Saturation Project", "BharatNet 3.0", "PM-WANI Village", "Swadeshi Mesh"], a: 0, e: "4G Saturation project aims for 100% mobile coverage in all villages." },
+                    { q: "What is the name of the ~2,300 km undersea submarine optical fiber cable connecting Chennai to Andaman & Nicobar?", o: ["CANI Cable", "KLI Cable", "I-2SEA Cable", "BayNet"], a: 0, e: "CANI links Chennai with Andaman & Nicobar islands." },
+                    { q: "What undersea cable connects Kochi to Lakshadweep Islands?", o: ["KLI Cable", "CANI Cable", "L-Fibre", "Southern Express"], a: 0, e: "KLI cable connects Kochi to Lakshadweep." },
+                    { q: "What is OPGW used in power line telecom rollout?", o: ["Optical Ground Wire on power transmission towers", "Overhead Plastic Ground Cable", "Optical Power Grid Web", "One Pass Generator Wire"], a: 0, e: "OPGW runs fiber inside high-voltage power grid towers." },
+                    { q: "Under DBN criteria, a village is considered 'covered' when signal samples exceed what power level at key spots?", o: ["-110 dBm in >60% samples", "-50 dBm", "0 dBm", "-150 dBm"], a: 0, e: "Covered threshold requires >60% of test samples to beat -110 dBm." },
+                    { q: "What is 'Last-Mile Connectivity'?", o: ["The final link connecting network infrastructure to subscriber home/premises", "The long distance submarine cable", "Tower to tower link", "Satellite uplink"], a: 0, e: "Last-mile represents the final consumer access segment." },
+                    { q: "Under BharatNet FTTH connections for rural households, is installation charged?", o: ["Installation is free; only monthly tariff plan is charged", "Rs 5000 mandatory fee", "Rs 1000 deposit", "Paid per gigabyte"], a: 0, e: "BharatNet FTTH offers free home installation." },
+                    { q: "What model targets 1.5 crore optical fibre home connections under Amended BharatNet?", o: ["BharatNet Udyami Model", "PM-WANI", "CSC Model", "USOF Model"], a: 0, e: "BharatNet Udyami model drives rural home FTTH." },
+                    { q: "What are the three core principles of Universal Service under Digital Bharat Nidhi?", o: ["Availability, Accessibility, Affordability", "Speed, Security, Scale", "Fibre, Tower, Satellite", "Voice, Data, Video"], a: 0, e: "The 3 A's are Availability, Accessibility, and Affordability." },
+                    { q: "Who acts as the Project Management Agency (PMA) for Amended BharatNet?", o: ["BSNL", "MTNL", "TCIL", "C-DOT"], a: 0, e: "BSNL serves as the PMA." },
+                    { q: "If fibre cannot reach a remote island Gram Panchayat, how is it connected to BharatNet?", o: ["Via Satellite link", "Via copper wire", "Via microwave tower only", "Not connected"], a: 0, e: "Satellite links connect remote isolated Panchayats." },
+                    { q: "What entity actually performs field implementation work in telecom rollout projects?", o: ["Project Implementation Agency (PIA)", "TRAI", "DoT HQ", "WPC"], a: 0, e: "PIA executes field deployment." },
+                    { q: "What institutional anchors in villages get broadband under NBM 2.0?", o: ["Schools, PHCs, Anganwadis, Panchayat offices", "Private shops only", "Cinema halls", "Factories"], a: 0, e: "Anchor public institutions receive high-speed broadband." },
+                    { q: "What architecture replaced older linear networks in Amended BharatNet?", o: ["IP-MPLS Ring Architecture", "Analog switchboards", "Single line copper", "Direct satellite only"], a: 0, e: "IP-MPLS ring topology ensures resilience." },
+                    { q: "Who funds the CANI submarine cable project?", o: ["Digital Bharat Nidhi (USOF)", "Private TSPs", "World Bank", "State Government"], a: 0, e: "CANI was fully funded by USOF / Digital Bharat Nidhi." }
+                ],
+                10: [
+                    { q: "How many digits are assigned to Machine-to-Machine (M2M) SIM numbers in India?", o: ["13 digits", "10 digits", "15 digits", "12 digits"], a: 0, e: "M2M SIM cards carry 13-digit mobile numbers." },
+                    { q: "What technology processes data right near its source to reduce latency for 5G?", o: ["Edge Computing", "Cloud Computing", "Mainframe Slicing", "Quantum Backup"], a: 0, e: "Edge computing shifts processing near sensors/users to eliminate delay." },
+                    { q: "What ultra-secure encryption method uses quantum mechanics to detect any eavesdropping?", o: ["Quantum Key Distribution (QKD)", "RSA 2048", "Blockchain Hash", "AES 128"], a: 0, e: "QKD uses physical quantum states to secure encryption keys." },
+                    { q: "What percentage of Digital Bharat Nidhi (DBN) collections is earmarked for TTDF (Telecom Technology Development Fund)?", o: ["5%", "10%", "1%", "50%"], a: 0, e: "5% of DBN funds go to TTDF for telecom R&D." },
+                    { q: "How many 5G Use Case Labs were announced in Budget 2023-24 for higher educational institutions?", o: ["100 Labs", "500 Labs", "10 Labs", "1000 Labs"], a: 0, e: "100 5G Use Case Labs were established across colleges." },
+                    { q: "What technology uses visible light to transmit high-speed data wirelessly?", o: ["Li-Fi (Light Fidelity)", "Wi-Fi", "NFC", "Bluetooth"], a: 0, e: "Li-Fi transmits data using light-emitting diodes (LEDs)." },
+                    { q: "What technology powers short-range tap-to-pay contact-less payments on phones?", o: ["NFC (Near Field Communication)", "Li-Fi", "QKD", "5G URLLC"], a: 0, e: "NFC operates over very short distances (~cm) for tap payments." },
+                    { q: "Which DoT AI tool detects fraudulent mobile connections taken on fake documents?", o: ["ASTR", "Chakshu", "CEIR", "TAFCOP"], a: 0, e: "ASTR uses AI/facial recognition to analyze subscriber photo records." },
+                    { q: "What is an IoT device example?", o: ["A smart soil-moisture sensor sending data to a phone", "A paper book", "A standard landline phone", "A manual watch"], a: 0, e: "IoT connects physical devices/sensors to exchange data over internet." },
+                    { q: "What is a 'Regulatory Sandbox' under Telecommunications Act 2023?", o: ["Controlled environment to test new tech under relaxed rules", "A cyber crime trap", "A play area for children", "A tower safety test"], a: 0, e: "Sandboxes enable safe testing of cutting-edge tech before full rollout." },
+                    { q: "What does Machine-to-Machine (M2M) communication mean?", o: ["Automated data exchange between devices without direct human involvement", "Two humans texting", "Voice call on mobile", "Manual switchboard operation"], a: 0, e: "M2M refers to direct device-to-device communication." },
+                    { q: "What technology stores data on remote internet servers accessible anywhere?", o: ["Cloud Computing", "Edge Computing", "Local Hard Drive", "SIM Memory"], a: 0, e: "Cloud computing hosts infrastructure remotely over network." },
+                    { q: "How does TRAI utilize Blockchain technology in telecom regulation?", o: ["To enforce DND regulations & manage commercial SMS templates", "To mine cryptocurrency", "To replace SIM cards", "To sell 5G spectrum"], a: 0, e: "TRAI's DLT platform uses blockchain to combat commercial SMS spam." },
+                    { q: "Who can receive grants under the Telecom Technology Development Fund (TTDF)?", o: ["Start-ups, MSMEs, academia, and R&D institutions", "Large foreign MNCs only", "Individual SIM buyers", "Foreign telecom operators"], a: 0, e: "TTDF funds Indian start-ups, MSMEs, and academic telecom R&D." },
+                    { q: "What technology enables remote control and real-time monitoring of agricultural drones?", o: ["5G networks & IoT", "2G SMS", "FM Radio", "Telegraph wires"], a: 0, e: "5G low latency and high bandwidth enable reliable drone telemetry." },
+                    { q: "What is Machine Learning (ML)?", o: ["Subfield of AI where software learns patterns from past data to make predictions", "Manual computer repair", "Laying fiber cables", "Buying SIM cards"], a: 0, e: "ML algorithms learn from data models." },
+                    { q: "What is the primary benefit of deploying Edge Computing alongside 5G in automated factories?", o: ["Drastically reduces round-trip latency for instant robot control", "Increases battery size", "Replaces fiber cables", "Eliminates electricity cost"], a: 0, e: "Processing locally eliminates long distance network delays." },
+                    { q: "What organization demonstrated Quantum Key Distribution (QKD) in India?", o: ["C-DOT and Indian research institutions", "Foreign ISPs", "Private banks", "Social media apps"], a: 0, e: "C-DOT pioneered QKD demonstrations in India." },
+                    { q: "What smart electricity meter function uses M2M communication?", o: ["Automatically transmitting power consumption readings to utility servers", "Manual meter reader writing on paper", "Turning off power manually", "Solar charging"], a: 0, e: "Smart meters auto-transmit usage via M2M SIMs." },
+                    { q: "Why is responsible AI usage important in telecom?", o: ["To prevent bias, preserve privacy, and stop misinformation or harmful deepfakes", "AI consumes spectrum", "AI damages cables", "AI slows down phone screens"], a: 0, e: "Ethical AI safeguards data privacy and digital integrity." }
+                ],
+                11: [
+                    { q: "Who is the sovereign owner of radio spectrum airwaves in India?", o: ["Government of India", "Private Telecom Operators", "TRAI", "ITU"], a: 0, e: "The Central Govt is the sovereign owner of all spectrum." },
+                    { q: "Which wing of DoT plans, allocates radio frequencies, and monitors wireless use?", o: ["WPC Wing (Wireless Planning & Coordination)", "TERM Cell", "TEC", "CCA"], a: 0, e: "WPC Wing manages radio spectrum planning and allocation." },
+                    { q: "Under Telecommunications Act 2023, which two old acts were repealed under Section 60?", o: ["Indian Telegraph Act 1885 & Wireless Telegraphy Act 1933", "IT Act 2000 & TRAI Act", "Telecom Act 1999 & BSNL Act", "Post Act 1898 & IPC"], a: 0, e: "Repealed the legacy 1885 and 1933 telegraph acts." },
+                    { q: "Under Telecom Cyber Security Rules 2024, within how many hours must a telecom entity report a security incident?", o: ["Within 6 hours", "Within 24 hours", "Within 7 days", "Within 72 hours"], a: 0, e: "Telecom Cyber Security Rules mandate reporting within 6 hours." },
+                    { q: "What is the penalty limit for providing false info to obtain a SIM under Telecom Act 2023?", o: ["Up to 3 years jail and/or Rs 50 Lakh fine", "Rs 500 fine", "10 years jail", "No penalty"], a: 0, e: "Fraudulent SIM registration carries up to 3 yrs imprisonment / Rs 50L fine." },
+                    { q: "What policy introduced the 'revenue-sharing' model replacing fixed licence fees in 1999?", o: ["National Telecom Policy 1999 (NTP 99)", "NDCP 2018", "Telecom Act 2023", "PLI Scheme"], a: 0, e: "NTP 1999 revolutionized Indian telecom by adopting revenue sharing." },
+                    { q: "What does AGR stand for in telecom financial regulation?", o: ["Adjusted Gross Revenue", "Annual Grant Ratio", "Automated Gateway Router", "All-India Growth Rate"], a: 0, e: "AGR was redefined in 2021 reforms to exclude non-telecom revenue." },
+                    { q: "Who designates 'Trusted Sources' for telecom equipment procurement under NSDTS?", o: ["National Cyber Security Coordinator (NCSC)", "TRAI Chairman", "BSNL MD", "ITU President"], a: 0, e: "NCSC designates trusted sources via the Trusted Telecom Portal." },
+                    { q: "What is Net Neutrality?", o: ["ISPs must treat all internet data equally without discrimination", "Free internet for all citizens", "Blocking social media", "Government owning all sites"], a: 0, e: "Net neutrality prohibits ISPs from throttling or prioritizing specific content." },
+                    { q: "What spectrum band was auctioned as the key 5G mid-band in 2022 in India?", o: ["3.3 - 3.6 GHz (Band n78)", "700 MHz", "1800 MHz", "26 GHz"], a: 0, e: "The 3.3-3.6 GHz band provides the ideal 5G capacity/coverage balance." },
+                    { q: "What committee clears the height and site location of mobile towers near airports?", o: ["SACFA", "WPC", "TRAI", "TDSAT"], a: 0, e: "Standing Advisory Committee on Radio Frequency Allocation (SACFA)." },
+                    { q: "What is 'Spectrum Refarming'?", o: ["Reallocating spectrum from legacy tech (2G/3G) to newer tech (4G/5G)", "Selling spectrum to farmers", "Cleaning satellite dishes", "Recycling copper"], a: 0, e: "Refarming shifts airwaves to more efficient modern technologies." },
+                    { q: "What are licence-exempt bands (like 2.4 GHz Wi-Fi)?", o: ["Open bands anyone can use without spectrum licensing", "Bands used exclusively by military", "Satellite-only frequencies", "Bands requiring Rs 1 crore fee"], a: 0, e: "Unlicensed bands are free for public use but lack interference protection." },
+                    { q: "What is a 'Guard Band'?", o: ["Small unused frequency buffer left between adjacent spectrum bands to prevent interference", "Security guard at tower", "Password encryption", "Undersea cable protection"], a: 0, e: "Guard bands prevent adjacent channel overlap." },
+                    { q: "What percentage FDI is allowed under the automatic route in Indian telecom since 2021?", o: ["100% FDI", "49% FDI", "74% FDI", "0% FDI"], a: 0, e: "2021 reforms permitted 100% FDI via automatic route." },
+                    { q: "What portal manages online telecom licensing and registrations?", o: ["Saral Sanchar", "Tarang Sanchar", "Sanchar Saathi", "Chakshu"], a: 0, e: "Saral Sanchar handles online licensing." },
+                    { q: "How is satellite service spectrum allocated under Telecommunications Act 2023?", o: ["Administratively (without auction)", "Through mandatory public auction", "Free gift to operators", "By lottery"], a: 0, e: "Satcom spectrum is listed in First Schedule for administrative assignment." },
+                    { q: "What rules standardized Right of Way (RoW) timelines and permissions in 2024?", o: ["Right of Way (ROW) Rules, 2024", "DPDP Act", "IT Rules", "TRAI Tariff Order"], a: 0, e: "RoW Rules 2024 streamlined infrastructure permissions." },
+                    { q: "What does NFAP stand for?", o: ["National Frequency Allocation Plan", "National Fibre Access Protocol", "Network Frequency Access Policy", "New Fast Architecture Plan"], a: 0, e: "NFAP sets frequency allocations across services." },
+                    { q: "What is a Virtual Network Operator (VNO)?", o: ["An operator that resells telecom services using another TSP's network", "A software app", "A satellite provider", "A tower manufacturer"], a: 0, e: "VNOs lease network capacity rather than owning physical infrastructure." }
+                ],
+                12: [
+                    { q: "What is the approximate altitude of a Geostationary Earth Orbit (GEO) satellite?", o: ["About 36,000 km (35,786 km)", "500 km", "1,000 km", "100,000 km"], a: 0, e: "GEO satellites orbit at ~36,000 km matching Earth's 24-hr rotation." },
+                    { q: "How long does one complete orbit take for a GEO satellite?", o: ["24 hours", "90 minutes", "12 hours", "7 days"], a: 0, e: "GEO satellite matches Earth's rotation, appearing fixed in the sky." },
+                    { q: "What is the orbital altitude range of Low Earth Orbit (LEO) satellites?", o: ["500 km to 2,000 km", "36,000 km", "100 km", "10,000 km"], a: 0, e: "LEO satellites orbit close to Earth between 500-2000 km." },
+                    { q: "What is the main advantage of LEO satellites over GEO satellites for internet broadband?", o: ["Much lower latency (delay)", "Stays fixed in one position", "Needs only 1 satellite for global coverage", "Zero cost"], a: 0, e: "Proximity to Earth dramatically lowers latency." },
+                    { q: "What does VSAT stand for in satellite communication?", o: ["Very Small Aperture Terminal", "Virtual Satellite Access Tower", "Vector Signal Transmission", "Variable Speed Antenna Terminal"], a: 0, e: "VSAT satellite dishes connect remote ATMs, banks, and outposts." },
+                    { q: "What is India's regional satellite navigation system operated by ISRO called?", o: ["NavIC (Navigation with Indian Constellation)", "GPS", "BeiDou", "Galileo"], a: 0, e: "NavIC is India's indigenous regional satellite navigation system." },
+                    { q: "Does GPS/NavIC location tracking on a smartphone require mobile data or a SIM card?", o: ["No, phone receives signals directly from navigation satellites", "Yes, requires 5G data", "Yes, requires active SIM", "Requires Wi-Fi"], a: 0, e: "Satellite navigation receivers function independently of cellular network signals." },
+                    { q: "What coverage distance beyond India's borders does NavIC provide?", o: ["About 1,500 km beyond borders", "50 km", "Whole universe", "10,000 km"], a: 0, e: "NavIC covers India plus a region extending ~1,500 km around it." },
+                    { q: "Which single-window agency under Dept of Space authorises private space & satcom activities?", o: ["IN-SPACe", "ISRO", "DoT", "TRAI"], a: 0, e: "IN-SPACe promotes and authorizes private sector space activities." },
+                    { q: "What is the satellite link signal traveling FROM ground TO satellite called?", o: ["Uplink", "Downlink", "Backhaul", "Sidelink"], a: 0, e: "Ground to satellite transmission is Uplink." },
+                    { q: "What is the satellite link signal traveling FROM satellite TO ground called?", o: ["Downlink", "Uplink", "Handover", "Broadcast"], a: 0, e: "Satellite to ground transmission is Downlink." },
+                    { q: "What on-board satellite equipment receives, amplifies, shifts frequency, and retransmits signals?", o: ["Transponder", "Modem", "Router", "Solar panel"], a: 0, e: "Transponders retransmit communication signals." },
+                    { q: "Why does a home DTH satellite TV dish stay pointed at one fixed spot in the sky?", o: ["Because it receives signals from a GEO satellite that appears stationary", "It is glued tight", "It receives 5G towers", "It tracks LEO satellites"], a: 0, e: "GEO satellites match Earth's rotation." },
+                    { q: "What was India's first artificial satellite launched in 1975?", o: ["Aryabhata", "Sputnik 1", "GSAT-1", "INSAT-1A"], a: 0, e: "Aryabhata was launched in 1975." },
+                    { q: "What was the world's first artificial satellite launched in 1957?", o: ["Sputnik 1", "Aryabhata", "Explorer 1", "Telstar"], a: 0, e: "Sputnik 1 was launched in 1957." },
+                    { q: "What licence is issued by DoT for satellite-based mobile and broadband services?", o: ["GMPCS Licence", "ISP Cat A", "UL VNO", "IP-I"], a: 0, e: "Global Mobile Personal Communication by Satellite (GMPCS)." },
+                    { q: "What system integrates satellites, high-altitude platforms (HAPS), and drones with ground networks in 6G?", o: ["Non-Terrestrial Networks (NTN)", "Open RAN", "PM-WANI", "CANI"], a: 0, e: "NTN integrates non-ground nodes." },
+                    { q: "Why are satellite phones critical during natural disasters?", o: ["They connect directly to satellites without depending on local cell towers", "They are cheaper", "They use 5G SIMs", "They have larger screens"], a: 0, e: "Satphones function when ground infrastructure is destroyed." },
+                    { q: "What type of satellite constellation requires thousands of satellites for global coverage?", o: ["LEO Constellation", "GEO Orbit", "MEO Orbit", "Single satellite"], a: 0, e: "LEO satellites move fast and cover smaller footprints per satellite." },
+                    { q: "Which series of ISRO satellites provides civilian geostationary telecom & weather services?", o: ["INSAT / GSAT Series", "PSLV Series", "SSLV Series", "Chandrayaan Series"], a: 0, e: "INSAT/GSAT satellites power satcom and broadcasting." }
+                ]
+            };
+
+            // Populate questionBank with SHUFFLED options so correct answer is NOT always option 0
+            for (let d = 1; d <= 12; d++) {
+                questionBank[d] = rawBank[d].map(q => shuffleQuestionOptions(q));
+            }
+        }
+
+        generateAllQuestions();
+
+        // ==========================================
+        // 3. APPLICATION STATE & APP CONTROLLER
+        // ==========================================
+        let appState = {
+            activeView: 'dashboard',
+            theme: 'dark',
+            currentQuizDomain: null, // 1-12 or 'GRAND'
+            questions: [],
+            currentQuestionIdx: 0,
+            userAnswers: {}, // { qIdx: optionIndex }
+            timerPerQuestion: 120, // 120 seconds
+            timerInterval: null,
+            timeRemaining: 120,
+            quizCompleted: false,
+            scoresHistory: JSON.parse(localStorage.getItem('telecom_quiz_scores') || '{}')
+        };
+
+        // Initialize App
+        window.addEventListener('DOMContentLoaded', () => {
+            renderDashboardDomainCards();
+            renderShortcuts();
+            updateDashboardStats();
+        });
+
+        // Toggle Dark/Light Mode
+        function toggleTheme() {
+            const htmlEl = document.documentElement;
+            const icon = document.getElementById('themeIcon');
+            if (htmlEl.classList.contains('dark')) {
+                htmlEl.classList.remove('dark');
+                icon.className = 'fa-solid fa-moon';
+                appState.theme = 'light';
+            } else {
+                htmlEl.classList.add('dark');
+                icon.className = 'fa-solid fa-sun';
+                appState.theme = 'dark';
+            }
+        }
+
+        // Navigation Controller
+        function switchView(viewName) {
+            if (appState.activeView === 'quiz' && viewName !== 'quiz') {
+                clearInterval(appState.timerInterval);
+            }
+
+            document.querySelectorAll('main > section').forEach(sec => sec.classList.add('hidden'));
+            document.getElementById(`view-${viewName}`).classList.remove('hidden');
+            appState.activeView = viewName;
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        // ==========================================
+        // 4. RENDER DASHBOARD & SHORTCUTS
+        // ==========================================
+        function renderDashboardDomainCards() {
+            const container = document.getElementById('domainGrid');
+            container.innerHTML = DOMAINS_DATA.map(domain => {
+                const history = appState.scoresHistory[domain.id];
+                const scoreBadge = history 
+                    ? `<span class="px-2.5 py-1 text-xs font-bold rounded-full bg-emerald-500/20 text-emerald-400 border border-emerald-500/30">Score: ${history.score}/${history.total} (${history.pct}%)</span>`
+                    : `<span class="px-2.5 py-1 text-xs font-medium rounded-full bg-slate-700 text-slate-400">Not Attempted</span>`;
+
+                return `
+                    <div class="bg-slate-800 border border-slate-700/80 hover:border-telecom-500 rounded-2xl p-5 transition-all duration-300 flex flex-col justify-between space-y-4 shadow-lg group">
+                        <div class="space-y-3">
+                            <div class="flex items-center justify-between">
+                                <div class="w-12 h-12 rounded-xl bg-gradient-to-tr ${domain.color} text-white flex items-center justify-center text-xl shadow-md group-hover:scale-110 transition-transform">
+                                    <i class="fa-solid ${domain.icon}"></i>
+                                </div>
+                                <span class="text-xs font-bold text-slate-500">Domain ${domain.id < 10 ? '0' + domain.id : domain.id}</span>
+                            </div>
+                            <div>
+                                <h4 class="font-bold text-base text-white group-hover:text-telecom-400 transition-colors">${domain.title}</h4>
+                                <p class="text-xs text-slate-400 mt-1">20 Questions • 120 sec/Q timer • Official prep</p>
+                            </div>
+                        </div>
+                        <div class="pt-2 border-t border-slate-700/60 flex items-center justify-between">
+                            ${scoreBadge}
+                            <button onclick="startDomainQuiz(${domain.id})" class="px-3.5 py-1.5 rounded-lg bg-telecom-600 hover:bg-telecom-500 text-xs font-bold text-white transition flex items-center space-x-1.5">
+                                <span>Start Quiz</span>
+                                <i class="fa-solid fa-play text-[10px]"></i>
+                            </button>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function renderShortcuts() {
+            const container = document.getElementById('shortcutsContainer');
+            container.innerHTML = MNEMONICS.map(section => {
+                return `
+                    <div class="bg-slate-800 border border-slate-700 rounded-2xl p-5 space-y-4 shadow-lg">
+                        <div class="flex items-center justify-between border-b border-slate-700 pb-3">
+                            <h3 class="font-bold text-base text-white flex items-center space-x-2">
+                                <i class="fa-solid fa-bookmark text-telecom-400"></i>
+                                <span>${section.domain}</span>
+                            </h3>
+                            <span class="text-[10px] font-black uppercase px-2 py-0.5 rounded bg-saffron/20 text-saffron border border-saffron/30">${section.badge}</span>
+                        </div>
+                        <div class="space-y-2.5">
+                            ${section.items.map(item => `
+                                <div class="p-2.5 rounded-xl bg-slate-900/70 border border-slate-700/60 flex items-start space-x-3">
+                                    <span class="px-2 py-1 rounded bg-telecom-500/20 text-telecom-400 font-mono font-bold text-xs shrink-0 border border-telecom-500/30">${item.code}</span>
+                                    <p class="text-xs text-slate-300 font-medium leading-relaxed">${item.desc}</p>
+                                </div>
+                            `).join('')}
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function updateDashboardStats() {
+            const completedCount = Object.keys(appState.scoresHistory).length;
+            document.getElementById('dashboardCompletedCount').innerText = `${completedCount} / 13`;
+        }
+
+        // ==========================================
+        // 5. TIMED QUIZ ENGINE LOGIC
+        // ==========================================
+        function shuffleQuestionOptions(question) {
+            // Pair option text with its correctness flag
+            const items = question.o.map((text, idx) => ({
+                text: text,
+                isCorrect: idx === question.a
+            }));
+
+            // Fisher-Yates Shuffle
+            for (let i = items.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [items[i], items[j]] = [items[j], items[i]];
+            }
+
+            return {
+                q: question.q,
+                o: items.map(item => item.text),
+                a: items.findIndex(item => item.isCorrect),
+                e: question.e,
+                domainId: question.domainId
+            };
+        }
+
+        function updateAnswerKeyBalanceDisplay() {
+            const counts = { 0: 0, 1: 0, 2: 0, 3: 0 };
+            appState.questions.forEach(q => {
+                if (counts[q.a] !== undefined) counts[q.a]++;
+            });
+            document.getElementById('answerKeyBalance').innerText = 
+                `A:${counts[0]} · B:${counts[1]} · C:${counts[2]} · D:${counts[3]}`;
+        }
+
+        function startDomainQuiz(domainId) {
+            appState.currentQuizDomain = domainId;
+            // Deep copy and shuffle options for every question
+            appState.questions = questionBank[domainId].map(q => shuffleQuestionOptions(q));
+            setupQuizView(DOMAINS_DATA.find(d => d.id === domainId).title, `Domain ${domainId < 10 ? '0' + domainId : domainId}`);
+        }
+
+        function startGrandQuiz() {
+            appState.currentQuizDomain = 'GRAND';
+            // Aggregate 100 questions randomly from all 12 domains
+            let pool = [];
+            for (let d = 1; d <= 12; d++) {
+                pool = pool.concat(questionBank[d].map(q => ({ ...q, domainId: d })));
+            }
+            // Shuffle question order
+            pool.sort(() => Math.random() - 0.5);
+            // Take 100 questions and shuffle options for each question
+            appState.questions = pool.slice(0, 100).map(q => shuffleQuestionOptions(q));
+            setupQuizView("Grand Finale Comprehensive Quiz (100 Qs)", "All 12 Domains");
+        }
+
+        function setupQuizView(title, badgeText) {
+            appState.currentQuestionIdx = 0;
+            appState.userAnswers = {};
+            appState.quizCompleted = false;
+
+            document.getElementById('quizTitle').innerText = title;
+            document.getElementById('quizTitleBadge').innerText = badgeText;
+            updateAnswerKeyBalanceDisplay();
+
+            renderQuestionPalette();
+            loadQuestion(0);
+            switchView('quiz');
+        }
+
+        function loadQuestion(idx) {
+            appState.currentQuestionIdx = idx;
+            const qData = appState.questions[idx];
+
+            resetQuestionTimer();
+
+            document.getElementById('questionProgressText').innerText = `${idx + 1} / ${appState.questions.length}`;
+            document.getElementById('questionDomainLabel').innerText = qData.domainId ? `Domain ${qData.domainId}: ${DOMAINS_DATA.find(d => d.id === qData.domainId).title}` : document.getElementById('quizTitleBadge').innerText;
+            document.getElementById('questionText').innerText = qData.q;
+
+            const container = document.getElementById('optionsContainer');
+            const selectedOpt = appState.userAnswers[idx];
+
+            container.innerHTML = qData.o.map((optText, optIdx) => {
+                let btnStyle = "bg-slate-900/80 border-slate-700 hover:border-telecom-500 text-slate-200";
+                let icon = `<span class="w-6 h-6 rounded-full border border-slate-600 flex items-center justify-center text-xs font-bold mr-3 text-slate-400">${String.fromCharCode(65 + optIdx)}</span>`;
+
+                if (selectedOpt !== undefined) {
+                    if (optIdx === qData.a) {
+                        btnStyle = "bg-emerald-950/80 border-emerald-500 text-emerald-200 font-semibold";
+                        icon = `<span class="w-6 h-6 rounded-full bg-emerald-500 text-slate-900 flex items-center justify-center text-xs font-bold mr-3"><i class="fa-solid fa-check"></i></span>`;
+                    } else if (selectedOpt === optIdx) {
+                        btnStyle = "bg-rose-950/80 border-rose-500 text-rose-200";
+                        icon = `<span class="w-6 h-6 rounded-full bg-rose-500 text-white flex items-center justify-center text-xs font-bold mr-3"><i class="fa-solid fa-xmark"></i></span>`;
+                    }
+                }
+
+                return `
+                    <button onclick="selectOption(${optIdx})" ${selectedOpt !== undefined ? 'disabled' : ''} class="w-full text-left p-4 rounded-xl border ${btnStyle} transition-all flex items-center text-sm shadow-sm">
+                        ${icon}
+                        <span class="flex-1">${optText}</span>
+                    </button>
+                `;
+            }).join('');
+
+            const expBox = document.getElementById('explanationBox');
+            if (selectedOpt !== undefined) {
+                expBox.classList.remove('hidden');
+                document.getElementById('explanationText').innerText = qData.e;
+                const isCorrect = selectedOpt === qData.a;
+                document.getElementById('explanationHeader').className = `font-bold flex items-center space-x-2 ${isCorrect ? 'text-emerald-400' : 'text-rose-400'}`;
+                document.getElementById('explanationHeader').innerHTML = isCorrect 
+                    ? `<i class="fa-solid fa-circle-check"></i> <span>Correct Answer! Explanation:</span>`
+                    : `<i class="fa-solid fa-circle-xmark"></i> <span>Incorrect. Explanation & Rule:</span>`;
+            } else {
+                expBox.classList.add('hidden');
+            }
+
+            document.getElementById('prevQBtn').disabled = idx === 0;
+            const nextBtn = document.getElementById('nextQBtn');
+            if (idx === appState.questions.length - 1) {
+                nextBtn.innerHTML = `Finish Quiz <i class="fa-solid fa-flag-checkered ml-1"></i>`;
+                nextBtn.className = "px-5 py-2.5 rounded-xl bg-saffron hover:bg-orange-600 text-xs font-extrabold text-white transition shadow-lg";
+            } else {
+                nextBtn.innerHTML = `Next Question <i class="fa-solid fa-chevron-right ml-1"></i>`;
+                nextBtn.className = "px-5 py-2.5 rounded-xl bg-telecom-600 hover:bg-telecom-500 text-xs font-bold text-white transition shadow-md";
+            }
+
+            updatePaletteUI();
+        }
+
+        function selectOption(optIdx) {
+            if (appState.userAnswers[appState.currentQuestionIdx] !== undefined) return;
+            appState.userAnswers[appState.currentQuestionIdx] = optIdx;
+            clearInterval(appState.timerInterval);
+            loadQuestion(appState.currentQuestionIdx);
+        }
+
+        function resetQuestionTimer() {
+            clearInterval(appState.timerInterval);
+
+            if (appState.userAnswers[appState.currentQuestionIdx] !== undefined) {
+                document.getElementById('timerText').innerText = "Done";
+                document.getElementById('timerCircle').setAttribute('stroke-dashoffset', '0');
+                return;
+            }
+
+            appState.timeRemaining = 120;
+            const timerCircle = document.getElementById('timerCircle');
+            const timerText = document.getElementById('timerText');
+            const circumference = 150;
+
+            const updateTimerDisplay = () => {
+                timerText.innerText = `${appState.timeRemaining}s`;
+                const offset = circumference - (appState.timeRemaining / 120) * circumference;
+                timerCircle.setAttribute('stroke-dashoffset', offset);
+
+                if (appState.timeRemaining <= 20) {
+                    timerCircle.setAttribute('class', 'text-rose-500 stroke-dasharray-150 timer-progress');
+                } else {
+                    timerCircle.setAttribute('class', 'text-telecom-500 stroke-dasharray-150 timer-progress');
+                }
+            };
+
+            updateTimerDisplay();
+
+            appState.timerInterval = setInterval(() => {
+                appState.timeRemaining--;
+                updateTimerDisplay();
+
+                if (appState.timeRemaining <= 0) {
+                    clearInterval(appState.timerInterval);
+                    if (appState.userAnswers[appState.currentQuestionIdx] === undefined) {
+                        appState.userAnswers[appState.currentQuestionIdx] = -1;
+                        loadQuestion(appState.currentQuestionIdx);
+                    }
+                }
+            }, 1000);
+        }
+
+        function navigateQuizQuestion(step) {
+            const newIdx = appState.currentQuestionIdx + step;
+            if (newIdx >= 0 && newIdx < appState.questions.length) {
+                loadQuestion(newIdx);
+            } else if (newIdx >= appState.questions.length) {
+                finishQuiz();
+            }
+        }
+
+        function renderQuestionPalette() {
+            const palette = document.getElementById('questionPalette');
+            palette.innerHTML = appState.questions.map((_, idx) => `
+                <button id="palette-btn-${idx}" onclick="loadQuestion(${idx})" class="w-7 h-7 rounded-lg text-xs font-bold border border-slate-700 bg-slate-900 text-slate-400 hover:border-slate-500 transition flex items-center justify-center">
+                    ${idx + 1}
+                </button>
+            `).join('');
+        }
+
+        function updatePaletteUI() {
+            appState.questions.forEach((q, idx) => {
+                const btn = document.getElementById(`palette-btn-${idx}`);
+                if (!btn) return;
+
+                const ans = appState.userAnswers[idx];
+                let bg = "bg-slate-900 text-slate-400 border-slate-700";
+
+                if (ans !== undefined) {
+                    if (ans === q.a) {
+                        bg = "bg-emerald-600 text-white border-emerald-500";
+                    } else {
+                        bg = "bg-rose-600 text-white border-rose-500";
+                    }
+                }
+
+                if (idx === appState.currentQuestionIdx) {
+                    bg += " ring-2 ring-telecom-400 ring-offset-1 ring-offset-slate-800 font-black";
+                }
+
+                btn.className = `w-7 h-7 rounded-lg text-xs font-bold border transition flex items-center justify-center ${bg}`;
+            });
+        }
+
+        function confirmExitQuiz() {
+            if (confirm("Are you sure you want to exit? Your quiz progress will be lost.")) {
+                clearInterval(appState.timerInterval);
+                switchView('dashboard');
+            }
+        }
+
+        // ==========================================
+        // 6. FINISH QUIZ & RESULTS REPORT ENGINE
+        // ==========================================
+        function finishQuiz() {
+            clearInterval(appState.timerInterval);
+            appState.quizCompleted = true;
+
+            let score = 0;
+            const total = appState.questions.length;
+            const domainScores = {};
+
+            appState.questions.forEach((q, idx) => {
+                const userAns = appState.userAnswers[idx];
+                const isCorrect = userAns === q.a;
+                if (isCorrect) score++;
+
+                const domId = q.domainId || appState.currentQuizDomain;
+                if (domId && domId !== 'GRAND') {
+                    if (!domainScores[domId]) domainScores[domId] = { correct: 0, total: 0 };
+                    domainScores[domId].total++;
+                    if (isCorrect) domainScores[domId].correct++;
+                }
+            });
+
+            const pct = Math.round((score / total) * 100);
+
+            if (appState.currentQuizDomain !== 'GRAND') {
+                appState.scoresHistory[appState.currentQuizDomain] = { score, total, pct, date: new Date().toLocaleDateString() };
+            } else {
+                appState.scoresHistory['GRAND'] = { score, total, pct, date: new Date().toLocaleDateString() };
+            }
+            localStorage.setItem('telecom_quiz_scores', JSON.stringify(appState.scoresHistory));
+            updateDashboardStats();
+            renderDashboardDomainCards();
+
+            document.getElementById('resultQuizTitle').innerText = appState.currentQuizDomain === 'GRAND' ? "Grand Finale Quiz Results" : "Domain Quiz Completed!";
+            document.getElementById('resultScore').innerText = `${score} / ${total}`;
+            document.getElementById('resultPercentage').innerText = `${pct}%`;
+            document.getElementById('resultCorrect').innerText = score;
+
+            let grade = "Needs Revision";
+            if (pct >= 90) grade = "Outstanding!";
+            else if (pct >= 75) grade = "Excellent";
+            else if (pct >= 60) grade = "Good Attempt";
+            document.getElementById('resultGrade').innerText = grade;
+
+            const breakdownContainer = document.getElementById('domainBreakdownContainer');
+            if (appState.currentQuizDomain === 'GRAND' && Object.keys(domainScores).length > 0) {
+                breakdownContainer.classList.remove('hidden');
+                const breakdownList = document.getElementById('domainBreakdownList');
+                breakdownList.innerHTML = Object.keys(domainScores).map(dId => {
+                    const domName = DOMAINS_DATA.find(d => d.id == dId).title;
+                    const dScore = domainScores[dId];
+                    const dPct = Math.round((dScore.correct / dScore.total) * 100);
+                    return `
+                        <div class="p-3 rounded-xl bg-slate-900 border border-slate-700/80 flex items-center justify-between">
+                            <span class="font-medium text-slate-300 truncate max-w-[200px]">D${dId}: ${domName}</span>
+                            <span class="font-bold ${dPct >= 70 ? 'text-emerald-400' : 'text-amber-400'}">${dScore.correct}/${dScore.total} (${dPct}%)</span>
+                        </div>
+                    `;
+                }).join('');
+            } else {
+                breakdownContainer.classList.add('hidden');
+            }
+
+            switchView('result');
+        }
+
+        function retakeCurrentQuiz() {
+            if (appState.currentQuizDomain === 'GRAND') {
+                startGrandQuiz();
+            } else if (appState.currentQuizDomain) {
+                startDomainQuiz(appState.currentQuizDomain);
+            }
+        }
+    </script>
+</body>
+</html>
